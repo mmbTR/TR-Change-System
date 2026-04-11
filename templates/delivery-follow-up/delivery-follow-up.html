@@ -95,13 +95,14 @@
 
 <!-- TOOLBAR -->
 <div class="toolbar no-print">
-  <span class="version-label" id="versionLabel">Nenhum período salvo</span>
-  <button onclick="salvar()">Salvar</button>
-  <select id="loadSelect" onchange="carregar(this.value)">
-    <option value="">Carregar período...</option>
+  <span class="version-label" id="versionLabel">Preencha Produto e Período</span>
+  <button onclick="salvarRascunho()" title="Salvar rascunho local (navegador)">Rascunho</button>
+  <select id="loadSelect" onchange="carregarRascunho(this.value)">
+    <option value="">Rascunhos locais...</option>
   </select>
-  <button onclick="exportarJSON()">Exportar JSON</button>
-  <button onclick="document.getElementById('importInput').click()">Importar JSON</button>
+  <span style="opacity:0.3;">|</span>
+  <button onclick="exportarJSON()" style="background:rgba(34,197,94,0.3);" title="Exportar JSON para comitar no repositório">Exportar JSON</button>
+  <button onclick="document.getElementById('importInput').click()" title="Importar JSON do repositório">Importar JSON</button>
   <input type="file" id="importInput" accept=".json" onchange="importarJSON(event)">
 </div>
 
@@ -109,7 +110,19 @@
   <div class="header-bar" style="margin: -32px -40px 24px; border-radius: 0;">
     <div class="label">TR Change System · Delivery Follow-up</div>
     <h1>Delivery Follow-up Interativo</h1>
-    <div class="subtitle">Acompanhamento quinzenal de entregas — preencha, salve e versione por período</div>
+    <div class="subtitle">Acompanhamento quinzenal de entregas — preencha, exporte o JSON e comite no repositório</div>
+  </div>
+
+  <!-- COMO USAR -->
+  <div class="callout callout-info no-print" style="margin-bottom:16px; font-size:0.82rem; line-height:1.6;">
+    <strong>Fluxo de trabalho:</strong>
+    <ol style="margin:6px 0 0 18px; padding:0;">
+      <li>Preencha todos os campos do follow-up</li>
+      <li>Clique <strong>Exportar JSON</strong> — um arquivo <code>.json</code> será baixado</li>
+      <li>Comite o JSON na pasta <code>templates/delivery-follow-up/dados/</code> do repositório</li>
+      <li>Para visualizar um follow-up anterior: baixe o JSON do repo e clique <strong>Importar JSON</strong></li>
+    </ol>
+    <span style="color:var(--gray-500);">O botão <strong>Rascunho</strong> salva localmente no seu navegador enquanto você preenche (não é compartilhado).</span>
   </div>
 
   <!-- DADOS GERAIS -->
@@ -330,32 +343,34 @@
     atualizarLabel();
   }
 
-  window.salvar = function() {
+  window.salvarRascunho = function() {
     const key = getStorageKey();
     if (!key) { alert('Preencha os campos "Programa/Produto" e "Sprint/Período" antes de salvar.'); return; }
     const data = serializeForm();
     localStorage.setItem(key, JSON.stringify(data));
     atualizarLoadSelect();
-    alert('Salvo com sucesso: ' + data.meta.produto + ' · ' + data.meta.periodo);
+    alert('Rascunho salvo localmente (apenas neste navegador).\n\nPara compartilhar com outros Change Agents, use "Exportar JSON" e comite o arquivo no repositório.');
   };
 
-  window.carregar = function(key) {
+  window.carregarRascunho = function(key) {
     if (!key) return;
     const raw = localStorage.getItem(key);
-    if (!raw) { alert('Versão não encontrada.'); return; }
+    if (!raw) { alert('Rascunho não encontrado.'); return; }
     deserializeForm(JSON.parse(raw));
   };
 
   window.exportarJSON = function() {
     const data = serializeForm();
-    const produto = (data.meta.produto || 'followup').replace(/\s+/g, '-');
-    const periodo = (data.meta.periodo || 'periodo').replace(/\s+/g, '-');
+    const produto = (data.meta.produto || 'followup').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+    const periodo = (data.meta.periodo || 'periodo').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+    const filename = produto + '_' + periodo + '.json';
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'delivery-followup_' + produto + '_' + periodo + '.json';
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
+    alert('Arquivo exportado: ' + filename + '\n\nComite na pasta:\ntemplates/delivery-follow-up/dados/' + filename);
   };
 
   window.importarJSON = function(event) {
