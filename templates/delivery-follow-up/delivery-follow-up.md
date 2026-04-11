@@ -1,6 +1,6 @@
 # Template de Delivery Follow-up
 
-> **Thomson Reuters — TR Change System**
+> **Thomson Reuters — TR Change | Forge Enabler**
 > Versão 1.0 · Abril 2026
 
 ---
@@ -122,4 +122,4 @@ Este template estrutura o acompanhamento quinzenal de entregas para reporte exec
 
 ---
 
-*Template do TR Change System. Contribua com melhorias via [Issues](https://github.com/mmbTR/TR-Change-System/issues).*
+*Template do TR Change | Forge Enabler. Contribua com melhorias via [Issues](https://github.com/mmbTR/TR-Change-System/issues).*

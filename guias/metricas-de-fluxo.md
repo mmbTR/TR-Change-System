@@ -1,6 +1,6 @@
 # Guia: Métricas de Fluxo para Delivery Follow-up
 
-> **Thomson Reuters — TR Change System**
+> **Thomson Reuters — TR Change | Forge Enabler**
 > Versão 1.0 · Abril 2026
 
 ---

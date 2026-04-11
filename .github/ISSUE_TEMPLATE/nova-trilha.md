@@ -1,6 +1,6 @@
 ---
 name: Nova Trilha / Artefato
-about: Propor um novo playbook, template, ritual ou guia para o TR Change System
+about: Propor um novo playbook, template, ritual ou guia para o TR Change | Forge Enabler
 title: "[TRILHA] "
 labels: nova-trilha
 assignees: ''

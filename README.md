@@ -1,12 +1,27 @@
 <p align="center">
-  <img src="assets/img/banner-change-system.png" alt="TR Change System" width="100%">
+  <img src="assets/img/banner-change-system.png" alt="TR Change | Forge Enabler" width="100%">
 </p>
 
-# TR Change System
+# TR Change | Forge Enabler
 
 **Operating System de Transformação** — repositório interno da Thomson Reuters para escalar o modelo de atuação do Change Agent em qualquer vertical.
 
 Playbooks, templates, rituais e artefatos acionáveis para que Change Agents repliquem transformação com clareza, diagnóstico e dados.
+
+---
+
+## Visão
+
+Este repositório é o **sistema nervoso da transformação FORGE**. Ele existe para centralizar toda a documentação de contexto — playbooks, diagnósticos, planos, rituais e métricas — de modo que cada intervenção futura, seja conduzida por humanos ou por **AI Agents**, parta de uma base de conhecimento estruturada, versionada e continuamente enriquecida.
+
+O objetivo é que qualquer Change Agent (humano ou artificial) consiga, a partir deste repositório:
+
+- **Diagnosticar** o estado atual de uma vertical com critérios padronizados
+- **Intervir** com planos de ação baseados em ondas de execução e dados reais
+- **Acompanhar** a entrega com cadências executivas e KPIs claros
+- **Escalar** o modelo para novas verticais sem perda de qualidade ou contexto
+
+> Estamos alinhados ao [Roteiro FORGE](https://github.com/users/mmbTR/projects/2) — o programa de transformação da PE International que visa incorporar Inteligência Artificial em todo o ciclo de desenvolvimento, do entendimento da demanda até o deploy em produção. Este repositório é o enabler que garante que a dimensão de processos, cultura e governança evolua no mesmo ritmo da transformação técnica.
 
 ---
 
@@ -16,56 +31,89 @@ Playbooks, templates, rituais e artefatos acionáveis para que Change Agents rep
 <tr>
 <td align="center" width="25%">
 <img src="assets/img/trilha-playbook.png" width="120"><br>
-<strong><a href="playbooks/change-agent.md">Playbook</a></strong><br>
+<strong><a href="playbooks/change-agent.html">Playbook</a></strong><br>
 <sub>Identidade, pilares, modelo de operação e outcomes do Change Agent</sub>
 </td>
 <td align="center" width="25%">
 <img src="assets/img/trilha-diagnostico.png" width="120"><br>
-<strong><a href="templates/diagnostico/">Diagnóstico</a></strong><br>
-<sub>Canvas de avaliação estruturada em 6 blocos com semáforo</sub>
+<strong><a href="https://github.com/users/mmbTR/projects/2">Diagnóstico</a></strong><br>
+<sub>Canvas de avaliação estruturada em 6 blocos com semáforo</sub><br>
+<sub>🔨 <em>Em construção — acompanhe no projeto</em></sub>
 </td>
 <td align="center" width="25%">
 <img src="assets/img/trilha-delivery.png" width="120"><br>
-<strong><a href="templates/delivery-follow-up/">Delivery Follow-up</a></strong><br>
+<strong><a href="templates/delivery-follow-up/delivery-follow-up.html">Delivery Follow-up</a></strong><br>
 <sub>Status executivo quinzenal com KPIs, riscos e enablers</sub>
 </td>
 <td align="center" width="25%">
 <img src="assets/img/trilha-plano-acao.png" width="120"><br>
-<strong><a href="templates/plano-de-acao/">Plano de Ação</a></strong><br>
-<sub>Intervenção estruturada com ondas de execução</sub>
+<strong><a href="https://github.com/users/mmbTR/projects/2">Plano de Ação</a></strong><br>
+<sub>Intervenção estruturada com ondas de execução</sub><br>
+<sub>🔨 <em>Em construção — acompanhe no projeto</em></sub>
 </td>
 </tr>
 </table>
 
 ---
 
+## Contexto Domínio
+
+Toda a documentação organizada por contexto de uso:
+
+| Contexto | Conteúdo |
+|---|---|
+| **[Case](contexto-dominio/case/)** | Identidade, pilares e modelo de operação do Change Agent |
+| **[Análises](contexto-dominio/analises/)** | Diagnóstico de vertical e métricas de fluxo |
+| **[Relatórios](contexto-dominio/relatorios/)** | Delivery Follow-up e Feedback Loop |
+| **[Intervenções](contexto-dominio/intervencoes/)** | Plano de Ação e linguagem de produto |
+| **[Histórico](contexto-dominio/historico/)** | Rituais de governança e roadmap de evolução |
+
+> [Ver mapa completo →](contexto-dominio/)
+
+---
+
 ## Quick Start
+
+### Por que este repositório existe
+
+O FORGE está transformando a forma como a PE International desenvolve software. Não é uma atualização de processo — é uma mudança de mentalidade. O objetivo é que todo o ciclo de desenvolvimento, do entendimento da demanda até o deploy em produção, seja realizado com o apoio de Inteligência Artificial.
+
+Este repositório centraliza a **documentação de contexto da transformação** — o material que permite tanto a um Change Agent humano quanto a um AI Agent futuro compreender o estado de uma vertical, intervir com precisão e acompanhar resultados. Cada artefato aqui é desenhado para ser consumido por pessoas e por máquinas.
 
 ### 1. Playbook do Change Agent
 
-Leia o [Playbook](playbooks/change-agent.md) para entender o papel, os pilares de atuação e o modelo de operação. Este é o ponto de partida para qualquer Change Agent.
+Leia o [Playbook](playbooks/change-agent.html) para entender o papel, os pilares de atuação e o modelo de operação. Este é o ponto de partida para qualquer Change Agent — humano ou artificial.
 
 ### 2. Diagnóstico de Vertical
 
-Ao iniciar atuação em uma nova vertical, use o template de [Diagnóstico](templates/diagnostico/diagnostico.md) para mapear o estado atual em 6 dimensões. Versão interativa em [HTML](templates/diagnostico/diagnostico.html).
+> **Em construção.** O template de Diagnóstico está sendo desenvolvido e refinado. Acompanhe o progresso no [Projeto FORGE](https://github.com/users/mmbTR/projects/2).
+
+Ao iniciar atuação em uma nova vertical, o Diagnóstico mapeia o estado atual em 6 dimensões com semáforo de maturidade.
 
 ### 3. Delivery Follow-up
 
-A cada cadência quinzenal, use o [Delivery Follow-up](templates/delivery-follow-up/delivery-follow-up.md) para comunicar progresso à liderança. Formatos disponíveis:
-- **Markdown** — leitura direta no GitHub
+A cada cadência quinzenal, use o [Delivery Follow-up](templates/delivery-follow-up/delivery-follow-up.html) para comunicar progresso à liderança. Formatos disponíveis:
 - **HTML** — [versão visual executiva](templates/delivery-follow-up/delivery-follow-up.html)
 - **PPTX** — gere com `python generate_pptx.py dados.json`
 
 ### 4. Plano de Ação
 
-Quando um problema exigir intervenção estruturada, use o [Plano de Ação](templates/plano-de-acao/plano-de-acao.md) com ondas de execução. Versão interativa em [HTML](templates/plano-de-acao/plano-de-acao.html).
+> **Em construção.** O template de Plano de Ação está sendo desenvolvido com ondas de execução estruturadas. Acompanhe o progresso no [Projeto FORGE](https://github.com/users/mmbTR/projects/2).
+
+Quando um problema exigir intervenção estruturada, o Plano de Ação organiza a resposta em ondas de execução com critérios claros de avanço.
 
 ---
 
 ## Estrutura do Repositório
 
 ```
-TR-Change-System/
+TR-Change-Forge/
+├── contexto-dominio/               # Documentação organizada por contexto
+│   ├── case/                       # Identidade e modelo do Change Agent
+│   ├── analises/                   # Diagnóstico e métricas de fluxo
+│   ├── relatorios/                 # Delivery Follow-up e Feedback Loop
+│   ├── intervencoes/               # Plano de Ação e linguagem de produto
+│   └── historico/                  # Governança, rituais e evolução
 ├── playbooks/
 │   └── change-agent.md            # Playbook completo do Change Agent
 ├── templates/
@@ -98,12 +146,12 @@ TR-Change-System/
 
 ## Roadmap
 
-Veja o [ROADMAP.md](ROADMAP.md) para as próximas entregas planejadas.
+Veja o [ROADMAP](ROADMAP.html) para as próximas entregas planejadas.
 
 | Semana | Entrega |
 |---|---|
 | **S1** | Playbook, Diagnóstico, Delivery Follow-up, Plano de Ação, Guia de Métricas de Fluxo |
-| **S2** (atual) | Rituais de governança, Guia de linguagem de produto, Feedback Loop |
+| **S2** (concluída) | Rituais de governança, Guia de linguagem de produto, Feedback Loop |
 | **S3** | Guia de dashboards e indicadores, Sprint Health Check |
 | **S4** | Guia de roadmap trimestral, Fluxo de gestão de demandas |
 

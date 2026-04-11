@@ -1,13 +1,13 @@
-# Roadmap — TR Change System
+# Roadmap — TR Change | Forge Enabler
 
-> Planejamento de entregas do repositório TR Change System.
+> Planejamento de entregas do repositório TR Change | Forge Enabler.
 > Atualizado em: Abril 2026
 
 ---
 
 ## Visão
 
-Criar um **operating system de transformação** completo para que Change Agents da Thomson Reuters possam replicar o modelo de atuação em qualquer vertical com clareza, diagnóstico e dados.
+Criar um **operating system de transformação** completo — alinhado ao programa FORGE — para que Change Agents da Thomson Reuters possam replicar o modelo de atuação em qualquer vertical com clareza, diagnóstico e dados, centralizando contexto consumível por humanos e AI Agents.
 
 ---
 

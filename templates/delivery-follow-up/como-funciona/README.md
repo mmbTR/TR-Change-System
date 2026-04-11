@@ -1,6 +1,6 @@
 # Como Funciona — Delivery Follow-up
 
-Guia completo para Change Agents utilizarem a ferramenta de Delivery Follow-up do TR Change System.
+Guia completo para Change Agents utilizarem a ferramenta de Delivery Follow-up do TR Change | Forge Enabler.
 
 ---
 
@@ -199,4 +199,4 @@ Sim. O botão Gerar PPTX funciona independentemente — apenas baixa o arquivo n
 
 ---
 
-*Thomson Reuters · TR Change System*
+*Thomson Reuters · TR Change | Forge Enabler*

@@ -1,6 +1,6 @@
 # Playbook do Change Agent
 
-> **Thomson Reuters — TR Change System**
+> **Thomson Reuters — TR Change | Forge Enabler**
 > Versão 1.0 · Abril 2026
 
 ---
@@ -287,13 +287,13 @@ O Change Agent utiliza os artefatos deste repositório:
 
 | Artefato | Quando usar | Link |
 |---|---|---|
-| **Template de Diagnóstico** | Ao iniciar atuação em uma nova vertical/time | [templates/diagnostico/](../templates/diagnostico/) |
-| **Template de Delivery Follow-up** | A cada cadência quinzenal de acompanhamento | [templates/delivery-follow-up/](../templates/delivery-follow-up/) |
-| **Template de Plano de Ação** | Ao identificar um problema que exige intervenção estruturada | [templates/plano-de-acao/](../templates/plano-de-acao/) |
-| **Template de Feedback Loop** | Ao final de cada quarter, para retrospectiva trimestral de transformação | [templates/feedback-loop/](../templates/feedback-loop/) |
-| **Rituais de Governança** | Referência para cadências, agendas e critérios dos 4 rituais | [rituais/governanca.md](../rituais/governanca.md) |
-| **Guia: Métricas de Fluxo** | Para evoluir o Delivery Follow-up com dados de fluxo (caminho progressivo) | [guias/metricas-de-fluxo.md](../guias/metricas-de-fluxo.md) |
-| **Guia: Linguagem de Produto** | Para padronizar linguagem de itens de trabalho orientada a negócio | [guias/linguagem-de-produto.md](../guias/linguagem-de-produto.md) |
+| **Template de Diagnóstico** | Ao iniciar atuação em uma nova vertical/time | [templates/diagnostico/](../templates/diagnostico/diagnostico.html) |
+| **Template de Delivery Follow-up** | A cada cadência quinzenal de acompanhamento | [templates/delivery-follow-up/](../templates/delivery-follow-up/delivery-follow-up.html) |
+| **Template de Plano de Ação** | Ao identificar um problema que exige intervenção estruturada | [templates/plano-de-acao/](../templates/plano-de-acao/plano-de-acao.html) |
+| **Template de Feedback Loop** | Ao final de cada quarter, para retrospectiva trimestral de transformação | [templates/feedback-loop/](../templates/feedback-loop/feedback-loop.html) |
+| **Rituais de Governança** | Referência para cadências, agendas e critérios dos 4 rituais | [rituais/governanca.md](../rituais/governanca.html) |
+| **Guia: Métricas de Fluxo** | Para evoluir o Delivery Follow-up com dados de fluxo (caminho progressivo) | [guias/metricas-de-fluxo.md](../guias/metricas-de-fluxo.html) |
+| **Guia: Linguagem de Produto** | Para padronizar linguagem de itens de trabalho orientada a negócio | [guias/linguagem-de-produto.md](../guias/linguagem-de-produto.html) |
 
 ---
 
@@ -324,7 +324,7 @@ Não impor soluções. Influenciar com dados, argumentos e credibilidade. Conduz
 ## Referências
 
 - FORGE — Plano de Operacionalização (Thomson Reuters, 2026)
-- TR Change System — [README](../README.md)
+- TR Change | Forge Enabler — [README](../)
 
 ---
 

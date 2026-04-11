@@ -1,6 +1,6 @@
 # Guia: Linguagem de Produto para Itens de Trabalho
 
-> **Thomson Reuters — TR Change System**
+> **Thomson Reuters — TR Change | Forge Enabler**
 > Versão 1.0 · Abril 2026
 
 ---
@@ -206,7 +206,7 @@ Use este checklist ao criar ou revisar qualquer item de trabalho:
 ## Referências
 
 - Playbook do Change Agent — [Ferramentas e Artefatos](../playbooks/change-agent.md#ferramentas-e-artefatos)
-- TR Change System — [README](../README.md)
+- TR Change | Forge Enabler — [README](../README.md)
 
 ---
 

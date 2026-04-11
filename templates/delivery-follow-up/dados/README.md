@@ -14,4 +14,4 @@ Na primeira vez, clique **Config** e cole seu [GitHub Token](https://github.com/
 
 ---
 
-*TR Change System · [Reportar problema](https://github.com/mmbTR/TR-Change-System/issues)*
+*TR Change | Forge Enabler · [Reportar problema](https://github.com/mmbTR/TR-Change-System/issues)*
