@@ -6,234 +6,433 @@
 <title>Delivery Follow-up — TR Change System</title>
 <link rel="stylesheet" href="../../assets/css/change-system.css">
 <style>
-  .slide { max-width: 1280px; margin: 20px auto; background: var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); overflow: hidden; }
-  .slide-header { background: var(--tr-green-dark); color: var(--white); padding: 28px 48px 24px; }
-  .slide-header .label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2.5px; font-weight: 600; opacity: 0.7; margin-bottom: 6px; }
-  .slide-header h1 { font-size: 1.45rem; font-weight: 700; }
-  .slide-header .meta { font-size: 0.82rem; opacity: 0.8; margin-top: 6px; }
-  .slide-body { padding: 28px 48px 36px; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--tr-green-dark); color: var(--white);
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 24px; font-size: 0.82rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .toolbar .version-label { flex: 1; opacity: 0.8; font-size: 0.75rem; }
+  .toolbar button {
+    background: rgba(255,255,255,0.15); color: var(--white); border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 14px; border-radius: 5px; font-family: inherit; font-size: 0.78rem;
+    font-weight: 600; cursor: pointer; transition: background 0.15s;
+  }
+  .toolbar button:hover { background: rgba(255,255,255,0.25); }
+  .toolbar select {
+    background: rgba(255,255,255,0.15); color: var(--white); border: 1px solid rgba(255,255,255,0.25);
+    padding: 5px 10px; border-radius: 5px; font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    max-width: 260px;
+  }
+  .toolbar select option { color: var(--gray-800); background: var(--white); }
 
-  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 24px; }
-  .kpi-card { text-align: center; padding: 20px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
-  .kpi-card .value { font-size: 2.2rem; font-weight: 800; line-height: 1; }
-  .kpi-card .label { font-size: 0.68rem; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 6px; }
-  .kpi-card.green .value  { color: #166534; }
-  .kpi-card.amber .value  { color: #92400e; }
-  .kpi-card.red .value    { color: #991b1b; }
-  .kpi-card.blue .value   { color: #1e40af; }
+  .data-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+  .data-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
 
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .delivery-card { border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 12px; }
-  .delivery-card h3 { font-size: 0.9rem; font-weight: 700; color: var(--tr-green-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-  .delivery-card ul { list-style: none; padding: 0; }
-  .delivery-card li { padding: 6px 0; border-bottom: 1px solid var(--gray-100); font-size: 0.84rem; display: flex; justify-content: space-between; }
-  .delivery-card li:last-child { border-bottom: none; }
+  .kpi-card { text-align: center; padding: 18px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); position: relative; }
+  .kpi-card .kpi-input {
+    width: 80px; text-align: center; font-size: 2rem; font-weight: 800; line-height: 1;
+    border: none; border-bottom: 2px solid var(--gray-200); background: transparent;
+    font-family: inherit; outline: none; transition: border-color 0.15s;
+  }
+  .kpi-card .kpi-input:focus { border-bottom-color: var(--tr-green-mid); }
+  .kpi-card .kpi-input.blue { color: #1e40af; }
+  .kpi-card .kpi-input.green { color: #166534; }
+  .kpi-card .kpi-input.red { color: #991b1b; }
+  .kpi-card .kpi-input.amber { color: #92400e; }
+  .kpi-card .kpi-label { font-size: 0.68rem; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 6px; }
 
-  .risk-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  .risk-table th { background: var(--gray-50); text-align: left; padding: 8px 12px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--gray-500); }
-  .risk-table td { padding: 10px 12px; border-bottom: 1px solid var(--gray-100); }
-  .risk-table .sev { width: 40px; text-align: center; font-size: 1rem; }
+  .ed-table { width: 100%; border-collapse: collapse; }
+  .ed-table th {
+    background: var(--gray-50); font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.4px; color: var(--gray-500); padding: 8px 10px; text-align: left;
+  }
+  .ed-table td { padding: 6px 8px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  .ed-table input, .ed-table textarea, .ed-table select {
+    width: 100%; padding: 5px 8px; border: 1px solid var(--gray-200); border-radius: 4px;
+    font-family: inherit; font-size: 0.84rem;
+  }
+  .ed-table input:focus, .ed-table textarea:focus { outline: none; border-color: var(--tr-green-mid); box-shadow: 0 0 0 2px rgba(26,92,58,0.12); }
+  .ed-table textarea { min-height: 36px; resize: vertical; }
+  .ed-table select { width: auto; min-width: 90px; }
 
-  .enabler-row { display: grid; grid-template-columns: 200px 80px 1fr 100px 140px 1fr; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 0.84rem; }
-  .progress-bar-container { position: relative; }
-  .progress-bar-bg { height: 10px; border-radius: 5px; background: var(--gray-200); overflow: hidden; }
-  .progress-bar-fill { height: 100%; border-radius: 5px; }
-  .progress-pct { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); margin-left: 4px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn-add {
+    background: var(--tr-green-light); color: var(--tr-green-dark); border: 1px solid var(--tr-green-mid);
+    padding: 5px 14px; border-radius: 5px; font-family: inherit; font-size: 0.78rem;
+    font-weight: 600; cursor: pointer; transition: background 0.15s;
+  }
+  .btn-add:hover { background: #d0e6d8; }
+  .btn-del {
+    background: none; border: none; color: var(--gray-400); cursor: pointer;
+    font-size: 1rem; padding: 0 4px; line-height: 1;
+  }
+  .btn-del:hover { color: var(--sem-red); }
 
-  .milestone-timeline { display: flex; gap: 0; margin: 16px 0; }
-  .milestone-item { flex: 1; text-align: center; position: relative; padding: 0 8px; }
-  .milestone-dot { width: 14px; height: 14px; border-radius: 50%; margin: 0 auto 8px; border: 2px solid var(--white); box-shadow: 0 0 0 2px var(--gray-300); }
-  .milestone-dot.green { background: var(--sem-green); box-shadow: 0 0 0 2px var(--sem-green); }
-  .milestone-dot.amber { background: var(--sem-amber); box-shadow: 0 0 0 2px var(--sem-amber); }
-  .milestone-dot.red   { background: var(--sem-red);   box-shadow: 0 0 0 2px var(--sem-red); }
-  .milestone-dot.gray  { background: var(--gray-300);  box-shadow: 0 0 0 2px var(--gray-300); }
-  .milestone-name { font-size: 0.78rem; font-weight: 600; color: var(--gray-700); }
-  .milestone-date { font-size: 0.7rem; color: var(--gray-400); margin-top: 2px; }
-  .milestone-line { position: absolute; top: 7px; left: 50%; right: -50%; height: 2px; background: var(--gray-200); z-index: -1; }
-  .milestone-item:last-child .milestone-line { display: none; }
+  .sem-select {
+    padding: 4px 6px; border: 1px solid var(--gray-200); border-radius: 4px;
+    font-size: 0.85rem; text-align: center; cursor: pointer;
+  }
 
-  .footer { text-align: center; padding: 16px 48px; font-size: 0.7rem; color: var(--gray-400); border-top: 1px solid var(--gray-200); }
+  .progress-mini { display: flex; align-items: center; gap: 6px; }
+  .progress-mini .bar-bg { flex: 1; height: 8px; border-radius: 4px; background: var(--gray-200); overflow: hidden; }
+  .progress-mini .bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+  .progress-mini .pct { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); min-width: 36px; }
+
+  #importInput { display: none; }
 
   @media print {
-    .slide { box-shadow: none; margin: 0; border-radius: 0; }
+    .toolbar, .btn-add, .btn-del, .btn-row, #importInput { display: none !important; }
+    .kpi-card .kpi-input { border-bottom: none; }
+    .ed-table input, .ed-table textarea, .ed-table select { border: none; padding: 2px 4px; box-shadow: none; }
+    .page { margin-top: 0; box-shadow: none; }
     @page { size: landscape; margin: 10mm; }
   }
 </style>
 </head>
-<body style="background: var(--gray-200); padding: 20px;">
+<body>
 
-<!-- ===== SLIDE 1: DASHBOARD ===== -->
-<div class="slide">
-  <div class="slide-header">
+<!-- TOOLBAR -->
+<div class="toolbar no-print">
+  <span class="version-label" id="versionLabel">Nenhum período salvo</span>
+  <button onclick="salvar()">Salvar</button>
+  <select id="loadSelect" onchange="carregar(this.value)">
+    <option value="">Carregar período...</option>
+  </select>
+  <button onclick="exportarJSON()">Exportar JSON</button>
+  <button onclick="document.getElementById('importInput').click()">Importar JSON</button>
+  <input type="file" id="importInput" accept=".json" onchange="importarJSON(event)">
+</div>
+
+<div class="page">
+  <div class="header-bar" style="margin: -32px -40px 24px; border-radius: 0;">
     <div class="label">TR Change System · Delivery Follow-up</div>
-    <h1>[Programa / Produto] · Delivery Follow-up [Período]</h1>
-    <div class="meta">[Sprint XX] · [DD/MM/AAAA] · Confidencial</div>
+    <h1>Delivery Follow-up Interativo</h1>
+    <div class="subtitle">Acompanhamento quinzenal de entregas — preencha, salve e versione por período</div>
   </div>
-  <div class="slide-body">
-    <div class="kpi-row">
-      <div class="kpi-card blue">
-        <div class="value">[N]</div>
-        <div class="label">Entregas Assumidas</div>
-      </div>
-      <div class="kpi-card green">
-        <div class="value">[N]</div>
-        <div class="label">Entregas Realizadas</div>
-      </div>
-      <div class="kpi-card red">
-        <div class="value">[N]</div>
-        <div class="label">Bloqueadas</div>
-      </div>
-      <div class="kpi-card amber">
-        <div class="value">[N]</div>
-        <div class="label">Atrasadas</div>
-      </div>
-    </div>
 
-    <div class="two-col">
-      <div>
-        <div class="delivery-card">
-          <h3><span class="badge badge-green">Concluído</span> Principais Entregas do Período</h3>
-          <ul>
-            <li><span>[Frente A] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
-            <li><span>[Frente B] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
-            <li><span>[Frente C] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
-            <li><span>[Frente D] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
-          </ul>
-        </div>
-      </div>
-      <div>
-        <div class="delivery-card">
-          <h3><span class="badge badge-red">Riscos</span> Riscos Principais · Plano de Ação</h3>
-          <ul>
-            <li style="flex-direction:column;gap:4px;">
-              <div><strong>[Área]</strong> [Descrição do risco]</div>
-              <div style="color:var(--tr-green-mid);font-size:0.8rem;">→ [Plano de ação]</div>
-            </li>
-            <li style="flex-direction:column;gap:4px;">
-              <div><strong>[Área]</strong> [Descrição do risco]</div>
-              <div style="color:var(--tr-green-mid);font-size:0.8rem;">→ [Plano de ação]</div>
-            </li>
-            <li style="flex-direction:column;gap:4px;">
-              <div><strong>[Área]</strong> [Descrição do risco]</div>
-              <div style="color:var(--tr-green-mid);font-size:0.8rem;">→ [Plano de ação]</div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Decisões Necessárias -->
-    <div class="section-card" style="border-left: 4px solid var(--sem-amber); margin-top: 20px;">
-      <h2 style="font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
-        <span style="font-size: 1.1rem;">⚡</span> Decisões Necessárias
-      </h2>
-      <table class="risk-table">
-        <thead>
-          <tr><th style="width:30px;">#</th><th>Decisão</th><th>Contexto</th><th>Opções</th><th>Recomendação</th><th style="width:80px;">Prazo</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1</td><td>[Decisão]</td><td>[Contexto resumido]</td><td>[A / B / C]</td><td style="font-weight:600;color:var(--tr-green-dark);">[Recomendação]</td><td>[DD/MM]</td></tr>
-          <tr><td>2</td><td>[Decisão]</td><td>[Contexto resumido]</td><td>[A / B / C]</td><td style="font-weight:600;color:var(--tr-green-dark);">[Recomendação]</td><td>[DD/MM]</td></tr>
-        </tbody>
-      </table>
+  <!-- DADOS GERAIS -->
+  <div class="section-card">
+    <h2>Dados Gerais</h2>
+    <div class="data-grid">
+      <div class="field-group"><label>Programa / Produto</label><input type="text" id="f-produto" placeholder="Ex.: Plataforma Cloud" oninput="atualizarLabel()"></div>
+      <div class="field-group"><label>Sprint / Período</label><input type="text" id="f-periodo" placeholder="Ex.: Sprint 14 · Q2 2026" oninput="atualizarLabel()"></div>
+      <div class="field-group"><label>Data do Follow-up</label><input type="date" id="f-data"></div>
+      <div class="field-group"><label>Responsável</label><input type="text" id="f-responsavel" placeholder="Nome"></div>
     </div>
   </div>
-  <div class="footer">Thomson Reuters · Delivery Follow-up · Confidencial</div>
+
+  <!-- DASHBOARD KPIs -->
+  <div class="section-card">
+    <h2>1. Dashboard Consolidado</h2>
+    <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Visão em 5 segundos: quantas entregas foram assumidas, quantas realizadas, quantas em risco.</p>
+    <div class="data-grid">
+      <div class="kpi-card"><input class="kpi-input blue" type="number" min="0" value="0" data-field="kpi-assumidas"><div class="kpi-label">Entregas Assumidas</div></div>
+      <div class="kpi-card"><input class="kpi-input green" type="number" min="0" value="0" data-field="kpi-realizadas"><div class="kpi-label">Entregas Realizadas</div></div>
+      <div class="kpi-card"><input class="kpi-input red" type="number" min="0" value="0" data-field="kpi-bloqueadas"><div class="kpi-label">Bloqueadas</div></div>
+      <div class="kpi-card"><input class="kpi-input amber" type="number" min="0" value="0" data-field="kpi-atrasadas"><div class="kpi-label">Atrasadas</div></div>
+    </div>
+
+    <h3 style="margin-top:16px;">Progresso</h3>
+    <div class="data-grid-3">
+      <div class="field-group"><label>% Conclusão</label><input type="text" data-field="prog-conclusao" placeholder="Ex.: 72%"></div>
+      <div class="field-group"><label>Velocity (features/sprint)</label><input type="text" data-field="prog-velocity" placeholder="Ex.: 8"></div>
+      <div class="field-group"><label>Features no Backlog</label><input type="text" data-field="prog-backlog" placeholder="Ex.: 23"></div>
+    </div>
+  </div>
+
+  <!-- ENTREGAS DO PERÍODO -->
+  <div class="section-card">
+    <h2>2. Principais Entregas do Período</h2>
+
+    <h3>Entregas Concluídas</h3>
+    <table class="ed-table" id="tbl-concluidas">
+      <thead><tr><th>Frente</th><th>Entrega</th><th style="width:100px;">Data</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Frente"></td><td><input placeholder="Descrição da entrega"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Frente"></td><td><input placeholder="Descrição da entrega"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Frente"></td><td><input placeholder="Descrição da entrega"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-concluidas',3)">+ Adicionar entrega</button></div>
+
+    <h3 style="margin-top:16px;">Em Andamento</h3>
+    <table class="ed-table" id="tbl-andamento">
+      <thead><tr><th>Frente</th><th>Entrega</th><th style="width:70px;">Previsto</th><th style="width:70px;">Realizado</th><th style="width:100px;">Target</th><th style="width:70px;">Status</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Frente"></td><td><input placeholder="Descrição"></td><td><input placeholder="%"></td><td><input placeholder="%"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Frente"></td><td><input placeholder="Descrição"></td><td><input placeholder="%"></td><td><input placeholder="%"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-andamento',6)">+ Adicionar item</button></div>
+
+    <h3 style="margin-top:16px;">Itens em Atenção</h3>
+    <table class="ed-table" id="tbl-atencao">
+      <thead><tr><th>Frente</th><th>Item</th><th>Motivo</th><th style="width:80px;">Dias atraso</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Frente"></td><td><input placeholder="Descrição"></td><td><input placeholder="Motivo"></td><td><input type="number" min="0" placeholder="0"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-atencao',4)">+ Adicionar item</button></div>
+  </div>
+
+  <!-- RISCOS E PLANO DE AÇÃO -->
+  <div class="section-card">
+    <h2>3. Riscos e Plano de Ação</h2>
+    <table class="ed-table" id="tbl-riscos">
+      <thead><tr><th style="width:60px;">Sev.</th><th>Risco</th><th>Área Afetada</th><th>Plano de Ação</th><th style="width:110px;">Owner</th><th style="width:90px;">Prazo</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><select class="sem-select"><option>🔴</option><option>🟡</option><option>🟢</option></select></td><td><input placeholder="Descrição do risco"></td><td><input placeholder="Área"></td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><select class="sem-select"><option>🟡</option><option>🔴</option><option>🟢</option></select></td><td><input placeholder="Descrição do risco"></td><td><input placeholder="Área"></td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><select class="sem-select"><option>🟡</option><option>🔴</option><option>🟢</option></select></td><td><input placeholder="Descrição do risco"></td><td><input placeholder="Área"></td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-riscos',6)">+ Adicionar risco</button></div>
+  </div>
+
+  <!-- ROADMAP E MILESTONES -->
+  <div class="section-card">
+    <h2>4. Roadmap e Milestones</h2>
+    <table class="ed-table" id="tbl-milestones">
+      <thead><tr><th style="width:120px;">Milestone</th><th>Escopo</th><th style="width:100px;">Previsão</th><th style="width:70px;">Status</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="M1 — Nome"></td><td><input placeholder="Escopo do milestone"></td><td><input placeholder="Mês/Ano"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="M2 — Nome"></td><td><input placeholder="Escopo do milestone"></td><td><input placeholder="Mês/Ano"></td><td><select class="sem-select"><option>🟡</option><option>🟢</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="M3 — Nome"></td><td><input placeholder="Escopo do milestone"></td><td><input placeholder="Mês/Ano"></td><td><select class="sem-select"><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-milestones',4)">+ Adicionar milestone</button></div>
+  </div>
+
+  <!-- ENABLERS -->
+  <div class="section-card">
+    <h2>5. Enablers</h2>
+    <table class="ed-table" id="tbl-enablers">
+      <thead><tr><th>Iniciativa</th><th style="width:100px;">Status</th><th style="width:80px;">Progresso</th><th style="width:90px;">Previsão</th><th style="width:100px;">Owner</th><th>Observações</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Nome da iniciativa"></td><td><select><option>On Track</option><option>Atenção</option><option>Bloqueado</option></select></td><td><input type="number" min="0" max="100" placeholder="%" style="width:60px;"></td><td><input type="date"></td><td><input placeholder="Owner"></td><td><input placeholder="Observação"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Nome da iniciativa"></td><td><select><option>On Track</option><option>Atenção</option><option>Bloqueado</option></select></td><td><input type="number" min="0" max="100" placeholder="%" style="width:60px;"></td><td><input type="date"></td><td><input placeholder="Owner"></td><td><input placeholder="Observação"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Nome da iniciativa"></td><td><select><option>On Track</option><option>Atenção</option><option>Bloqueado</option></select></td><td><input type="number" min="0" max="100" placeholder="%" style="width:60px;"></td><td><input type="date"></td><td><input placeholder="Owner"></td><td><input placeholder="Observação"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-enablers',6)">+ Adicionar enabler</button></div>
+  </div>
+
+  <!-- DECISÕES NECESSÁRIAS (final) -->
+  <div class="section-card" style="border-left: 4px solid var(--sem-amber);">
+    <h2>6. Decisões Necessárias</h2>
+    <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Itens que requerem decisão da liderança neste follow-up.</p>
+    <table class="ed-table" id="tbl-decisoes">
+      <thead><tr><th style="width:30px;">#</th><th>Decisão</th><th>Contexto</th><th>Opções</th><th>Recomendação</th><th style="width:90px;">Prazo</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td style="text-align:center; font-weight:600; color:var(--gray-400);">1</td><td><input placeholder="Decisão"></td><td><input placeholder="Contexto resumido"></td><td><input placeholder="A / B / C"></td><td><input placeholder="Recomendação" style="font-weight:600;"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td style="text-align:center; font-weight:600; color:var(--gray-400);">2</td><td><input placeholder="Decisão"></td><td><input placeholder="Contexto resumido"></td><td><input placeholder="A / B / C"></td><td><input placeholder="Recomendação" style="font-weight:600;"></td><td><input type="date"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addDecisaoRow()">+ Adicionar decisão</button></div>
+  </div>
+
+  <div class="footer">
+    Thomson Reuters · TR Change System · Delivery Follow-up · Confidencial
+  </div>
 </div>
 
-<!-- ===== SLIDE 2: ROADMAP & MILESTONES ===== -->
-<div class="slide">
-  <div class="slide-header">
-    <div class="label">Roadmap</div>
-    <h1>Roadmap · [Programa / Produto] · [Período]</h1>
-  </div>
-  <div class="slide-body">
-    <div class="section-card">
-      <h2>Milestones</h2>
-      <div class="milestone-timeline">
-        <div class="milestone-item">
-          <div class="milestone-line"></div>
-          <div class="milestone-dot green"></div>
-          <div class="milestone-name">M1 · [Nome]</div>
-          <div class="milestone-date">[Mês/Ano]</div>
-        </div>
-        <div class="milestone-item">
-          <div class="milestone-line"></div>
-          <div class="milestone-dot amber"></div>
-          <div class="milestone-name">M2 · [Nome]</div>
-          <div class="milestone-date">[Mês/Ano]</div>
-        </div>
-        <div class="milestone-item">
-          <div class="milestone-line"></div>
-          <div class="milestone-dot gray"></div>
-          <div class="milestone-name">M3 · [Nome]</div>
-          <div class="milestone-date">[Mês/Ano]</div>
-        </div>
-      </div>
-    </div>
+<script>
+(function() {
+  const STORAGE_PREFIX = 'tr-followup-';
 
-    <div class="section-card">
-      <h2>Entregas por Status</h2>
-      <table class="risk-table">
-        <thead>
-          <tr><th>Frente</th><th>Entrega</th><th style="width:80px;">Previsto</th><th style="width:80px;">Realizado</th><th style="width:100px;">Target</th><th style="width:60px;">Status</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>[Frente A]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🟢</td></tr>
-          <tr><td>[Frente A]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🟡</td></tr>
-          <tr><td>[Frente B]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🔴</td></tr>
-          <tr><td>[Frente C]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🟢</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="footer">Thomson Reuters · Delivery Follow-up · Confidencial</div>
-</div>
+  window.atualizarLabel = function() {
+    const produto = document.getElementById('f-produto').value.trim();
+    const periodo = document.getElementById('f-periodo').value.trim();
+    const label = document.getElementById('versionLabel');
+    if (produto && periodo) {
+      label.textContent = produto + ' · ' + periodo;
+    } else {
+      label.textContent = 'Preencha Programa/Produto e Sprint/Período para habilitar versionamento';
+    }
+  };
 
-<!-- ===== SLIDE 3: ENABLERS ===== -->
-<div class="slide">
-  <div class="slide-header">
-    <div class="label">Enablers</div>
-    <h1>Acompanhamento de Iniciativas Habilitadoras</h1>
-  </div>
-  <div class="slide-body">
-    <div class="section-card">
-      <h2>Enablers</h2>
-      <table class="risk-table">
-        <thead>
-          <tr><th>Iniciativa</th><th>Status</th><th style="width:200px;">Progresso</th><th>Previsão</th><th>Owner</th><th>Observações</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>[Iniciativa 1]</strong><br><span style="font-size:0.78rem;color:var(--gray-500);">[Descrição curta]</span></td>
-            <td><span class="badge badge-green">On Track</span></td>
-            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:40%;background:var(--sem-green);"></div></div><span class="progress-pct">40%</span></td>
-            <td>[DD/MM]</td>
-            <td>[Owner]</td>
-            <td style="font-size:0.8rem;">[Observação]</td>
-          </tr>
-          <tr>
-            <td><strong>[Iniciativa 2]</strong><br><span style="font-size:0.78rem;color:var(--gray-500);">[Descrição curta]</span></td>
-            <td><span class="badge badge-amber">Atenção</span></td>
-            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:50%;background:var(--sem-amber);"></div></div><span class="progress-pct">50%</span></td>
-            <td>[DD/MM]</td>
-            <td>[Owner]</td>
-            <td style="font-size:0.8rem;">[Observação]</td>
-          </tr>
-          <tr>
-            <td><strong>[Iniciativa 3]</strong><br><span style="font-size:0.78rem;color:var(--gray-500);">[Descrição curta]</span></td>
-            <td><span class="badge badge-green">On Track</span></td>
-            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:20%;background:var(--sem-green);"></div></div><span class="progress-pct">20%</span></td>
-            <td>[DD/MM]</td>
-            <td>[Owner]</td>
-            <td style="font-size:0.8rem;">[Observação]</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="footer">Thomson Reuters · Delivery Follow-up · Confidencial</div>
-</div>
+  function getStorageKey() {
+    const produto = document.getElementById('f-produto').value.trim();
+    const periodo = document.getElementById('f-periodo').value.trim();
+    if (!produto || !periodo) return null;
+    return STORAGE_PREFIX + produto.toLowerCase().replace(/\s+/g, '-') + '_' + periodo.toLowerCase().replace(/\s+/g, '-');
+  }
+
+  function serializeForm() {
+    const data = {};
+    data.meta = {
+      produto: document.getElementById('f-produto').value,
+      periodo: document.getElementById('f-periodo').value,
+      data: document.getElementById('f-data').value,
+      responsavel: document.getElementById('f-responsavel').value
+    };
+    document.querySelectorAll('[data-field]').forEach(el => {
+      data[el.getAttribute('data-field')] = el.value;
+    });
+    const tables = ['tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
+    tables.forEach(id => {
+      const tbl = document.getElementById(id);
+      if (!tbl) return;
+      const rows = [];
+      tbl.querySelectorAll('tbody tr').forEach(tr => {
+        const cells = [];
+        tr.querySelectorAll('input, select, textarea').forEach(el => {
+          cells.push({ tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value });
+        });
+        rows.push(cells);
+      });
+      data[id] = rows;
+    });
+    data._savedAt = new Date().toISOString();
+    return data;
+  }
+
+  function deserializeForm(data) {
+    if (!data) return;
+    if (data.meta) {
+      document.getElementById('f-produto').value = data.meta.produto || '';
+      document.getElementById('f-periodo').value = data.meta.periodo || '';
+      document.getElementById('f-data').value = data.meta.data || '';
+      document.getElementById('f-responsavel').value = data.meta.responsavel || '';
+    }
+    document.querySelectorAll('[data-field]').forEach(el => {
+      const key = el.getAttribute('data-field');
+      if (data[key] !== undefined) el.value = data[key];
+    });
+    const tables = ['tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
+    tables.forEach(id => {
+      if (!data[id]) return;
+      const tbl = document.getElementById(id);
+      if (!tbl) return;
+      const tbody = tbl.querySelector('tbody');
+      const templateRow = tbody.querySelector('tr');
+      if (!templateRow) return;
+      const numInputs = templateRow.querySelectorAll('input, select, textarea').length;
+      while (tbody.rows.length < data[id].length) {
+        const clone = templateRow.cloneNode(true);
+        clone.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
+        tbody.appendChild(clone);
+      }
+      while (tbody.rows.length > data[id].length && tbody.rows.length > 1) {
+        tbody.removeChild(tbody.lastElementChild);
+      }
+      data[id].forEach((cells, i) => {
+        if (!tbody.rows[i]) return;
+        const inputs = tbody.rows[i].querySelectorAll('input, select, textarea');
+        cells.forEach((cell, j) => {
+          if (inputs[j]) inputs[j].value = cell.value;
+        });
+      });
+      if (id === 'tbl-decisoes') renumberDecisoes();
+    });
+    atualizarLabel();
+  }
+
+  window.salvar = function() {
+    const key = getStorageKey();
+    if (!key) { alert('Preencha os campos "Programa/Produto" e "Sprint/Período" antes de salvar.'); return; }
+    const data = serializeForm();
+    localStorage.setItem(key, JSON.stringify(data));
+    atualizarLoadSelect();
+    alert('Salvo com sucesso: ' + data.meta.produto + ' · ' + data.meta.periodo);
+  };
+
+  window.carregar = function(key) {
+    if (!key) return;
+    const raw = localStorage.getItem(key);
+    if (!raw) { alert('Versão não encontrada.'); return; }
+    deserializeForm(JSON.parse(raw));
+  };
+
+  window.exportarJSON = function() {
+    const data = serializeForm();
+    const produto = (data.meta.produto || 'followup').replace(/\s+/g, '-');
+    const periodo = (data.meta.periodo || 'periodo').replace(/\s+/g, '-');
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'delivery-followup_' + produto + '_' + periodo + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  window.importarJSON = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        deserializeForm(data);
+        alert('Importado com sucesso: ' + (data.meta.produto || '') + ' · ' + (data.meta.periodo || ''));
+      } catch (err) {
+        alert('Erro ao importar JSON: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
+
+  function atualizarLoadSelect() {
+    const sel = document.getElementById('loadSelect');
+    while (sel.options.length > 1) sel.remove(1);
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith(STORAGE_PREFIX)) keys.push(k);
+    }
+    keys.sort().forEach(k => {
+      try {
+        const d = JSON.parse(localStorage.getItem(k));
+        const label = (d.meta.produto || '?') + ' · ' + (d.meta.periodo || '?');
+        const saved = d._savedAt ? ' (' + new Date(d._savedAt).toLocaleDateString('pt-BR') + ')' : '';
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = label + saved;
+        sel.appendChild(opt);
+      } catch(e) {}
+    });
+  }
+
+  window.addRow = function(tableId, numInputCols) {
+    const tbl = document.getElementById(tableId);
+    const tbody = tbl.querySelector('tbody');
+    const templateRow = tbody.querySelector('tr');
+    if (!templateRow) return;
+    const clone = templateRow.cloneNode(true);
+    clone.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
+    clone.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; });
+    tbody.appendChild(clone);
+  };
+
+  window.addDecisaoRow = function() {
+    addRow('tbl-decisoes', 6);
+    renumberDecisoes();
+  };
+
+  function renumberDecisoes() {
+    const tbl = document.getElementById('tbl-decisoes');
+    if (!tbl) return;
+    tbl.querySelectorAll('tbody tr').forEach((tr, i) => {
+      const first = tr.querySelector('td');
+      if (first) first.textContent = (i + 1);
+    });
+  }
+
+  window.delRow = function(btn) {
+    const tr = btn.closest('tr');
+    const tbody = tr.closest('tbody');
+    if (tbody.rows.length <= 1) return;
+    tr.remove();
+    if (tbody.closest('#tbl-decisoes')) renumberDecisoes();
+  };
+
+  atualizarLoadSelect();
+  atualizarLabel();
+})();
+</script>
 
 </body>
 </html>
