@@ -119,7 +119,8 @@
     <ol style="margin:6px 0 0 18px; padding:0;">
       <li>Preencha todos os campos do follow-up</li>
       <li>Clique <strong>Exportar JSON</strong> — um arquivo <code>.json</code> será baixado</li>
-      <li>Comite o JSON na pasta <code>templates/delivery-follow-up/dados/</code> do repositório</li>
+      <li>Gere o PPTX executivo: <code>python generate_pptx.py dados/&lt;arquivo&gt;.json</code></li>
+      <li>Comite o JSON (e o PPTX se desejar) na pasta <code>templates/delivery-follow-up/dados/</code></li>
       <li>Para visualizar um follow-up anterior: baixe o JSON do repo e clique <strong>Importar JSON</strong></li>
     </ol>
     <span style="color:var(--gray-500);">O botão <strong>Rascunho</strong> salva localmente no seu navegador enquanto você preenche (não é compartilhado).</span>
@@ -139,7 +140,6 @@
   <!-- DASHBOARD KPIs -->
   <div class="section-card">
     <h2>1. Dashboard Consolidado</h2>
-    <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Visão em 5 segundos: quantas entregas foram assumidas, quantas realizadas, quantas em risco.</p>
     <div class="data-grid">
       <div class="kpi-card"><input class="kpi-input blue" type="number" min="0" value="0" data-field="kpi-assumidas"><div class="kpi-label">Entregas Assumidas</div></div>
       <div class="kpi-card"><input class="kpi-input green" type="number" min="0" value="0" data-field="kpi-realizadas"><div class="kpi-label">Entregas Realizadas</div></div>

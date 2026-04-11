@@ -25,10 +25,20 @@ O nome é gerado automaticamente pelo botão **Exportar JSON** do template inter
 2. Preencha todos os campos do follow-up do período
 3. Clique **Exportar JSON** — um arquivo `.json` será baixado
 4. Mova o arquivo para esta pasta (`dados/`)
-5. Comite e faça push:
+5. Gere a apresentação executiva em PPTX:
 
 ```bash
-git add templates/delivery-follow-up/dados/plataforma-cloud_sprint-14-q2-2026.json
+cd templates/delivery-follow-up
+pip install python-pptx          # apenas na primeira vez
+python generate_pptx.py dados/plataforma-cloud_sprint-14-q2-2026.json
+```
+
+O PPTX será gerado na mesma pasta com o mesmo nome (ex: `plataforma-cloud_sprint-14-q2-2026.pptx`).
+
+6. Comite e faça push:
+
+```bash
+git add templates/delivery-follow-up/dados/plataforma-cloud_sprint-14-q2-2026.*
 git commit -m "followup: Plataforma Cloud · Sprint 14 · Q2 2026"
 git push
 ```
