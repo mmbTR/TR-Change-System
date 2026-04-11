@@ -10,17 +10,6 @@
 O Change Agent opera com **4 rituais recorrentes** que formam o ciclo de governança da transformação. Cada ritual tem cadência, participantes, inputs e outputs definidos.
 
 ```
-Quinzenal                    Trimestral               Fim de Onda/Quarter
-┌─────────────┐    alimenta  ┌──────────────┐  ajusta  ┌───────────────────┐
-│  Delivery   │ ──────────▶ │  Feedback    │ ───────▶ │  Pre-Planning &   │
-│  Follow-up  │             │  Loop        │          │  Planning Roadmap │
-└─────────────┘             └──────────────┘          └───────────────────┘
-       ▲                                                       │
-       │                    ┌──────────────┐                   │
-       │    refina          │  Retro de    │  define entregas   │
-       └─────────────────── │ Transformação│ ◀─────────────────┘
-                            └──────────────┘
-```
 
 ---
 
