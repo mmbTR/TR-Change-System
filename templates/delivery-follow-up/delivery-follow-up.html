@@ -813,6 +813,66 @@
     });
   }
 
+  const TY_BG = 'D8EDCC';
+  const TY_LINE = '8BB77A';
+  const TY_DOT = '7AAF68';
+
+  function addThankYouSlide(pptx) {
+    const s = pptx.addSlide();
+    s.background = { color: TY_BG };
+
+    const curves = [
+      { x: -3, y: -1, w: 12, h: 9 }, { x: 2, y: -3, w: 10, h: 12 },
+      { x: 5, y: 0, w: 9, h: 8 },
+    ];
+    curves.forEach(c => {
+      s.addShape('ellipse', {
+        x: c.x, y: c.y, w: c.w, h: c.h,
+        fill: { type: 'none' }, line: { color: TY_LINE, pt: 1.0 }
+      });
+    });
+
+    const lines = [
+      { x: -0.5, y: 0.5, w: 8, h: 0 },
+      { x: 1, y: 6.8, w: 10, h: 0 },
+      { x: 4, y: -0.2, w: 9, h: 0 },
+      { x: 6, y: 3.5, w: 7.5, h: 0 },
+    ];
+    lines.forEach(l => {
+      s.addShape('rect', {
+        x: l.x, y: l.y, w: l.w, h: 0.015,
+        fill: { color: TY_LINE }, line: { type: 'none' },
+        rotate: l.rot || 0
+      });
+    });
+
+    const diags = [
+      { x: -1, y: 2, w: 0.015, h: 8 }, { x: 3, y: -0.5, w: 0.015, h: 9 },
+      { x: 8, y: -1, w: 0.015, h: 10 }, { x: 11, y: 1, w: 0.015, h: 7 },
+    ];
+    diags.forEach(d => {
+      s.addShape('rect', {
+        x: d.x, y: d.y, w: d.w, h: d.h,
+        fill: { color: TY_LINE }, line: { type: 'none' },
+        rotate: 25
+      });
+    });
+
+    const dots = [{ x: 3.8, y: 0.2 }, { x: 0.5, y: 6.2 }, { x: 8.5, y: 4.8 }];
+    dots.forEach(d => {
+      s.addShape('ellipse', { x: d.x, y: d.y, w: 0.35, h: 0.35, fill: { color: TY_DOT } });
+    });
+
+    s.addText('Thank\nyou!', {
+      x: 0.8, y: 2.5, w: 5, h: 3.5, fontSize: 54, fontFace: 'Arial',
+      bold: true, color: TR.dark, valign: 'middle'
+    });
+
+    s.addText('Thomson Reuters', {
+      x: 10.5, y: 0.3, w: 2.5, h: 0.4, align: 'right', fontSize: 10, color: GR['500']
+    });
+  }
+
   window.gerarPPTX = function() {
     const data = serializeForm();
     const meta = data.meta || {};
@@ -1107,6 +1167,17 @@
       s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
       addSlideFooter(s);
     }
+
+    // ── Section: Iniciativas de IA ──
+    addTransitionSlide(pptx, 'Iniciativas\nde IA');
+    pptx.addSlide();
+
+    // ── Section: Financeiro ──
+    addTransitionSlide(pptx, 'Financeiro');
+    pptx.addSlide();
+
+    // ── Thank you! ──
+    addThankYouSlide(pptx);
 
     const fname = 'delivery-followup_' + slugify(produto) + '_' + slugify(periodo) + '.pptx';
     pptx.writeFile({ fileName: fname }).then(() => {
