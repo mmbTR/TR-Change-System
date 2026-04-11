@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery Follow-up — TR Change System</title>
+<link rel="stylesheet" href="../../assets/css/change-system.css">
+<style>
+  .slide { max-width: 1280px; margin: 20px auto; background: var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); overflow: hidden; }
+  .slide-header { background: var(--tr-green-dark); color: var(--white); padding: 28px 48px 24px; }
+  .slide-header .label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2.5px; font-weight: 600; opacity: 0.7; margin-bottom: 6px; }
+  .slide-header h1 { font-size: 1.45rem; font-weight: 700; }
+  .slide-header .meta { font-size: 0.82rem; opacity: 0.8; margin-top: 6px; }
+  .slide-body { padding: 28px 48px 36px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 24px; }
+  .kpi-card { text-align: center; padding: 20px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
+  .kpi-card .value { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .kpi-card .label { font-size: 0.68rem; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 6px; }
+  .kpi-card.green .value  { color: #166534; }
+  .kpi-card.amber .value  { color: #92400e; }
+  .kpi-card.red .value    { color: #991b1b; }
+  .kpi-card.blue .value   { color: #1e40af; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .delivery-card { border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 12px; }
+  .delivery-card h3 { font-size: 0.9rem; font-weight: 700; color: var(--tr-green-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .delivery-card ul { list-style: none; padding: 0; }
+  .delivery-card li { padding: 6px 0; border-bottom: 1px solid var(--gray-100); font-size: 0.84rem; display: flex; justify-content: space-between; }
+  .delivery-card li:last-child { border-bottom: none; }
+
+  .risk-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .risk-table th { background: var(--gray-50); text-align: left; padding: 8px 12px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--gray-500); }
+  .risk-table td { padding: 10px 12px; border-bottom: 1px solid var(--gray-100); }
+  .risk-table .sev { width: 40px; text-align: center; font-size: 1rem; }
+
+  .enabler-row { display: grid; grid-template-columns: 200px 80px 1fr 100px 140px 1fr; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 0.84rem; }
+  .progress-bar-container { position: relative; }
+  .progress-bar-bg { height: 10px; border-radius: 5px; background: var(--gray-200); overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 5px; }
+  .progress-pct { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); margin-left: 4px; }
+
+  .milestone-timeline { display: flex; gap: 0; margin: 16px 0; }
+  .milestone-item { flex: 1; text-align: center; position: relative; padding: 0 8px; }
+  .milestone-dot { width: 14px; height: 14px; border-radius: 50%; margin: 0 auto 8px; border: 2px solid var(--white); box-shadow: 0 0 0 2px var(--gray-300); }
+  .milestone-dot.green { background: var(--sem-green); box-shadow: 0 0 0 2px var(--sem-green); }
+  .milestone-dot.amber { background: var(--sem-amber); box-shadow: 0 0 0 2px var(--sem-amber); }
+  .milestone-dot.red   { background: var(--sem-red);   box-shadow: 0 0 0 2px var(--sem-red); }
+  .milestone-dot.gray  { background: var(--gray-300);  box-shadow: 0 0 0 2px var(--gray-300); }
+  .milestone-name { font-size: 0.78rem; font-weight: 600; color: var(--gray-700); }
+  .milestone-date { font-size: 0.7rem; color: var(--gray-400); margin-top: 2px; }
+  .milestone-line { position: absolute; top: 7px; left: 50%; right: -50%; height: 2px; background: var(--gray-200); z-index: -1; }
+  .milestone-item:last-child .milestone-line { display: none; }
+
+  .footer { text-align: center; padding: 16px 48px; font-size: 0.7rem; color: var(--gray-400); border-top: 1px solid var(--gray-200); }
+
+  @media print {
+    .slide { box-shadow: none; margin: 0; border-radius: 0; }
+    @page { size: landscape; margin: 10mm; }
+  }
+</style>
+</head>
+<body style="background: var(--gray-200); padding: 20px;">
+
+<!-- ===== SLIDE 1: DASHBOARD ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="label">TR Change System · Delivery Follow-up</div>
+    <h1>[Programa / Produto] · Delivery Follow-up [Período]</h1>
+    <div class="meta">[Sprint XX] · [DD/MM/AAAA] · Confidencial</div>
+  </div>
+  <div class="slide-body">
+    <div class="kpi-row">
+      <div class="kpi-card blue">
+        <div class="value">[N]</div>
+        <div class="label">Entregas Assumidas</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="value">[N]</div>
+        <div class="label">Entregas Realizadas</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="value">[N]</div>
+        <div class="label">Bloqueadas</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="value">[N]</div>
+        <div class="label">Atrasadas</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="delivery-card">
+          <h3><span class="badge badge-green">Concluído</span> Principais Entregas do Período</h3>
+          <ul>
+            <li><span>[Frente A] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
+            <li><span>[Frente B] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
+            <li><span>[Frente C] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
+            <li><span>[Frente D] — [Descrição da entrega]</span> <span style="color:var(--gray-400);font-size:0.78rem;">[DD/MM]</span></li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="delivery-card">
+          <h3><span class="badge badge-red">Riscos</span> Riscos Principais · Plano de Ação</h3>
+          <ul>
+            <li style="flex-direction:column;gap:4px;">
+              <div><strong>[Área]</strong> [Descrição do risco]</div>
+              <div style="color:var(--tr-green-mid);font-size:0.8rem;">→ [Plano de ação]</div>
+            </li>
+            <li style="flex-direction:column;gap:4px;">
+              <div><strong>[Área]</strong> [Descrição do risco]</div>
+              <div style="color:var(--tr-green-mid);font-size:0.8rem;">→ [Plano de ação]</div>
+            </li>
+            <li style="flex-direction:column;gap:4px;">
+              <div><strong>[Área]</strong> [Descrição do risco]</div>
+              <div style="color:var(--tr-green-mid);font-size:0.8rem;">→ [Plano de ação]</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Thomson Reuters · Delivery Follow-up · Confidencial</div>
+</div>
+
+<!-- ===== SLIDE 2: ROADMAP & MILESTONES ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="label">Roadmap</div>
+    <h1>Roadmap · [Programa / Produto] · [Período]</h1>
+  </div>
+  <div class="slide-body">
+    <div class="section-card">
+      <h2>Milestones</h2>
+      <div class="milestone-timeline">
+        <div class="milestone-item">
+          <div class="milestone-line"></div>
+          <div class="milestone-dot green"></div>
+          <div class="milestone-name">M1 · [Nome]</div>
+          <div class="milestone-date">[Mês/Ano]</div>
+        </div>
+        <div class="milestone-item">
+          <div class="milestone-line"></div>
+          <div class="milestone-dot amber"></div>
+          <div class="milestone-name">M2 · [Nome]</div>
+          <div class="milestone-date">[Mês/Ano]</div>
+        </div>
+        <div class="milestone-item">
+          <div class="milestone-line"></div>
+          <div class="milestone-dot gray"></div>
+          <div class="milestone-name">M3 · [Nome]</div>
+          <div class="milestone-date">[Mês/Ano]</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2>Entregas por Status</h2>
+      <table class="risk-table">
+        <thead>
+          <tr><th>Frente</th><th>Entrega</th><th style="width:80px;">Previsto</th><th style="width:80px;">Realizado</th><th style="width:100px;">Target</th><th style="width:60px;">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>[Frente A]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🟢</td></tr>
+          <tr><td>[Frente A]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🟡</td></tr>
+          <tr><td>[Frente B]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🔴</td></tr>
+          <tr><td>[Frente C]</td><td>[Descrição]</td><td>100%</td><td>[%]</td><td>[DD/MM/AA]</td><td class="sev">🟢</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">Thomson Reuters · Delivery Follow-up · Confidencial</div>
+</div>
+
+<!-- ===== SLIDE 3: ENABLERS ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="label">Enablers</div>
+    <h1>Acompanhamento de Iniciativas Habilitadoras</h1>
+  </div>
+  <div class="slide-body">
+    <div class="section-card">
+      <h2>Enablers</h2>
+      <table class="risk-table">
+        <thead>
+          <tr><th>Iniciativa</th><th>Status</th><th style="width:200px;">Progresso</th><th>Previsão</th><th>Owner</th><th>Observações</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>[Iniciativa 1]</strong><br><span style="font-size:0.78rem;color:var(--gray-500);">[Descrição curta]</span></td>
+            <td><span class="badge badge-green">On Track</span></td>
+            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:40%;background:var(--sem-green);"></div></div><span class="progress-pct">40%</span></td>
+            <td>[DD/MM]</td>
+            <td>[Owner]</td>
+            <td style="font-size:0.8rem;">[Observação]</td>
+          </tr>
+          <tr>
+            <td><strong>[Iniciativa 2]</strong><br><span style="font-size:0.78rem;color:var(--gray-500);">[Descrição curta]</span></td>
+            <td><span class="badge badge-amber">Atenção</span></td>
+            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:50%;background:var(--sem-amber);"></div></div><span class="progress-pct">50%</span></td>
+            <td>[DD/MM]</td>
+            <td>[Owner]</td>
+            <td style="font-size:0.8rem;">[Observação]</td>
+          </tr>
+          <tr>
+            <td><strong>[Iniciativa 3]</strong><br><span style="font-size:0.78rem;color:var(--gray-500);">[Descrição curta]</span></td>
+            <td><span class="badge badge-green">On Track</span></td>
+            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:20%;background:var(--sem-green);"></div></div><span class="progress-pct">20%</span></td>
+            <td>[DD/MM]</td>
+            <td>[Owner]</td>
+            <td style="font-size:0.8rem;">[Observação]</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">Thomson Reuters · Delivery Follow-up · Confidencial</div>
+</div>
+
+</body>
+</html>

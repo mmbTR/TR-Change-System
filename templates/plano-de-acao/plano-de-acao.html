@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de Ação — TR Change System</title>
+<link rel="stylesheet" href="../../assets/css/change-system.css">
+<style>
+  .wave-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+  .wave-card { border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 20px; position: relative; overflow: hidden; }
+  .wave-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .wave-card.wave1::before { background: var(--sem-green); }
+  .wave-card.wave2::before { background: var(--sem-amber); }
+  .wave-card.wave3::before { background: var(--status-active); }
+  .wave-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--tr-green-dark); margin-bottom: 12px; }
+  .wave-field { margin-bottom: 10px; }
+  .wave-field label { display: block; font-size: 0.72rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
+  .wave-field textarea, .wave-field input { width: 100%; padding: 6px 10px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.85rem; }
+  .wave-field textarea { min-height: 50px; resize: vertical; }
+  .wave-field textarea:focus, .wave-field input:focus { outline: none; border-color: var(--tr-green-mid); box-shadow: 0 0 0 2px rgba(26,92,58,0.12); }
+
+  .action-table { width: 100%; border-collapse: collapse; }
+  .action-table th { background: var(--gray-50); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--gray-500); padding: 8px 10px; text-align: left; }
+  .action-table td { padding: 8px 10px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  .action-table input, .action-table select { width: 100%; padding: 4px 8px; border: 1px solid var(--gray-200); border-radius: 4px; font-family: inherit; font-size: 0.84rem; }
+  .action-table select { width: auto; min-width: 100px; }
+
+  .risk-matrix { display: grid; grid-template-columns: 40px 1fr 100px 100px 1fr 120px; gap: 4px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 0.84rem; }
+  .risk-num { font-weight: 700; color: var(--gray-400); text-align: center; }
+
+  .status-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .pill-exec  { background: rgba(34,197,94,0.15); color: #166534; }
+  .pill-prep  { background: rgba(245,158,11,0.15); color: #92400e; }
+  .pill-block { background: rgba(239,68,68,0.15); color: #991b1b; }
+
+  @media print { textarea, input, select { border: 1px solid var(--gray-300) !important; } }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header-bar" style="margin: -32px -40px 24px; border-radius: 0;">
+    <div class="label">TR Change System</div>
+    <h1>Plano de Ação</h1>
+    <div class="subtitle">Intervenção estruturada do Change Agent</div>
+  </div>
+
+  <!-- DADOS GERAIS -->
+  <div class="section-card">
+    <h2>Dados Gerais</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+      <div class="field-group"><label>Título do Plano</label><input type="text" placeholder="Ex.: Reduzir cycle time da squad Alpha"></div>
+      <div class="field-group"><label>Vertical / Produto</label><input type="text" placeholder="Ex.: Plataforma Cloud"></div>
+      <div class="field-group"><label>Change Agent Responsável</label><input type="text" placeholder="Nome"></div>
+      <div class="field-group"><label>Data de Criação</label><input type="date"></div>
+      <div class="field-group"><label>Última Atualização</label><input type="date"></div>
+      <div class="field-group"><label>Status do Plano</label>
+        <select>
+          <option>🟢 Em execução</option>
+          <option>🟡 Em preparação</option>
+          <option>🔴 Bloqueado</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. CONTEXTO -->
+  <div class="section-card">
+    <h2>1. Contexto e Diagnóstico</h2>
+    <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Qual é o problema? Qual evidência sustenta essa leitura?</p>
+
+    <div class="field-group"><label>Problema</label><textarea placeholder="Descreva o problema de forma concisa — 2 a 3 frases."></textarea></div>
+
+    <h3>Evidência</h3>
+    <table class="action-table">
+      <thead><tr><th>Indicador / Fonte</th><th>Valor Atual</th><th>Valor Esperado</th><th>Gap</th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Indicador"></td><td><input placeholder="Atual"></td><td><input placeholder="Esperado"></td><td><input placeholder="Gap"></td></tr>
+        <tr><td><input placeholder="Indicador"></td><td><input placeholder="Atual"></td><td><input placeholder="Esperado"></td><td><input placeholder="Gap"></td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:16px;">Impacto</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+      <div class="field-group"><label>No negócio</label><textarea style="min-height:40px;" placeholder="Impacto no negócio..."></textarea></div>
+      <div class="field-group"><label>No time</label><textarea style="min-height:40px;" placeholder="Impacto no time..."></textarea></div>
+      <div class="field-group"><label>No cliente</label><textarea style="min-height:40px;" placeholder="Impacto no cliente..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- 2. OBJETIVO -->
+  <div class="section-card">
+    <h2>2. Objetivo e Resultado Esperado</h2>
+    <div class="field-group"><label>Objetivo (SMART)</label><textarea placeholder="Específico, Mensurável, Atingível, Relevante, com Prazo."></textarea></div>
+
+    <h3>Cenário: Agir vs. Não Agir</h3>
+    <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Justifique o plano à liderança conectando os dados a compromissos já assumidos.</p>
+    <table class="action-table">
+      <thead><tr><th>Dimensão</th><th>Se agirmos agora</th><th>Se não agirmos</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Timeline</strong></td><td><input placeholder="Melhoria projetada em X semanas"></td><td><input placeholder="Problema escala em Y semanas"></td></tr>
+        <tr><td><strong>Impacto na entrega</strong></td><td><input placeholder="Ex.: Cycle time P85 de 18→10 dias"></td><td><input placeholder="Ex.: Cycle time projeta 22+ dias"></td></tr>
+        <tr><td><strong>Impacto no negócio</strong></td><td><input placeholder="Ex.: Roadmap Q3 viável com 85%"></td><td><input placeholder="Ex.: Feature X atrasa N sprints"></td></tr>
+        <tr><td><strong>Custo</strong></td><td><input placeholder="Investimento: tempo, mudança de prática"></td><td><input placeholder="Custo: replanejamento, erosão de confiança"></td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-info" style="margin-top:12px; font-size:0.82rem;">
+      <strong>Dica:</strong> Vincule o cenário "Se não agirmos" a um compromisso que a liderança já declarou (OKR, all-hands, meta do quarter).
+    </div>
+
+    <h3 style="margin-top:16px;">Baseline e Meta</h3>
+    <table class="action-table">
+      <thead><tr><th>Métrica</th><th>Baseline (hoje)</th><th>Meta</th><th>Prazo</th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Métrica"></td><td><input placeholder="Valor"></td><td><input placeholder="Valor"></td><td><input type="date"></td></tr>
+        <tr><td><input placeholder="Métrica"></td><td><input placeholder="Valor"></td><td><input placeholder="Valor"></td><td><input type="date"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. AÇÕES -->
+  <div class="section-card">
+    <h2>3. Ações Priorizadas</h2>
+    <table class="action-table">
+      <thead><tr><th style="width:30px;">#</th><th>Ação</th><th style="width:130px;">Owner</th><th style="width:110px;">Prazo</th><th style="width:140px;">Dependência</th><th style="width:120px;">Status</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><input placeholder="Dep."></td><td><select><option>⬜ Pendente</option><option>🔄 Em andamento</option><option>✅ Concluído</option><option>🚫 Cancelado</option><option>🔴 Bloqueado</option></select></td></tr>
+        <tr><td>2</td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><input placeholder="Dep."></td><td><select><option>⬜ Pendente</option><option>🔄 Em andamento</option><option>✅ Concluído</option><option>🚫 Cancelado</option><option>🔴 Bloqueado</option></select></td></tr>
+        <tr><td>3</td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><input placeholder="Dep."></td><td><select><option>⬜ Pendente</option><option>🔄 Em andamento</option><option>✅ Concluído</option><option>🚫 Cancelado</option><option>🔴 Bloqueado</option></select></td></tr>
+        <tr><td>4</td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><input placeholder="Dep."></td><td><select><option>⬜ Pendente</option><option>🔄 Em andamento</option><option>✅ Concluído</option><option>🚫 Cancelado</option><option>🔴 Bloqueado</option></select></td></tr>
+        <tr><td>5</td><td><input placeholder="Ação"></td><td><input placeholder="Owner"></td><td><input type="date"></td><td><input placeholder="Dep."></td><td><select><option>⬜ Pendente</option><option>🔄 Em andamento</option><option>✅ Concluído</option><option>🚫 Cancelado</option><option>🔴 Bloqueado</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. ONDAS -->
+  <div class="section-card">
+    <h2>4. Ondas de Execução</h2>
+    <div class="wave-cards">
+      <div class="wave-card wave1">
+        <h3>Onda 1 — Estabilização</h3>
+        <div class="wave-field"><label>Escopo</label><textarea placeholder="O que será feito nesta onda"></textarea></div>
+        <div class="wave-field"><label>Duração</label><input placeholder="Ex.: Semanas 1–2"></div>
+        <div class="wave-field"><label>Ações incluídas</label><input placeholder="Ex.: #1, #2"></div>
+        <div class="wave-field"><label>Critério de avanço</label><textarea placeholder="O que precisa ser verdade para avançar"></textarea></div>
+      </div>
+      <div class="wave-card wave2">
+        <h3>Onda 2 — Expansão</h3>
+        <div class="wave-field"><label>Escopo</label><textarea placeholder="O que será feito nesta onda"></textarea></div>
+        <div class="wave-field"><label>Duração</label><input placeholder="Ex.: Semanas 3–5"></div>
+        <div class="wave-field"><label>Ações incluídas</label><input placeholder="Ex.: #3, #4"></div>
+        <div class="wave-field"><label>Critério de avanço</label><textarea placeholder="O que precisa ser verdade para avançar"></textarea></div>
+      </div>
+      <div class="wave-card wave3">
+        <h3>Onda 3 — Consolidação</h3>
+        <div class="wave-field"><label>Escopo</label><textarea placeholder="O que será feito nesta onda"></textarea></div>
+        <div class="wave-field"><label>Duração</label><input placeholder="Ex.: Semanas 6–8"></div>
+        <div class="wave-field"><label>Ações incluídas</label><input placeholder="Ex.: #5"></div>
+        <div class="wave-field"><label>Critério de conclusão</label><textarea placeholder="Como sabemos que o plano está concluído"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. GOVERNANÇA -->
+  <div class="section-card">
+    <h2>5. Governança e Cadência</h2>
+    <table class="action-table">
+      <thead><tr><th>Ritual</th><th>Frequência</th><th>Participantes</th><th>Objetivo</th></tr></thead>
+      <tbody>
+        <tr><td><input value="Check-in do plano"></td><td><input placeholder="Semanal/Quinzenal"></td><td><input placeholder="Participantes"></td><td><input placeholder="Objetivo"></td></tr>
+        <tr><td><input value="Reporte executivo"></td><td><input placeholder="Quinzenal/Mensal"></td><td><input placeholder="Participantes"></td><td><input placeholder="Objetivo"></td></tr>
+        <tr><td><input value="Retrospectiva do plano"></td><td><input placeholder="Ao final de cada onda"></td><td><input placeholder="Participantes"></td><td><input placeholder="Objetivo"></td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:16px;">Critérios de Escalação</h3>
+    <div class="callout callout-warning" style="font-size:0.85rem;">
+      <strong>Escalar quando:</strong>
+      <ul style="margin-top:6px; padding-left:20px;">
+        <li>Ação bloqueada por mais de <input type="number" style="width:50px; display:inline; padding:2px 6px; border:1px solid var(--gray-300); border-radius:4px; font-size:0.85rem;" placeholder="N"> dias sem resolução</li>
+        <li>Desvio de mais de <input type="number" style="width:50px; display:inline; padding:2px 6px; border:1px solid var(--gray-300); border-radius:4px; font-size:0.85rem;" placeholder="N">% em relação à meta</li>
+        <li>Mudança de escopo que altere significativamente o plano</li>
+        <li>Necessidade de alocação de recursos não previstos</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 6. RISCOS -->
+  <div class="section-card">
+    <h2>6. Riscos do Plano</h2>
+    <table class="action-table">
+      <thead><tr><th style="width:30px;">#</th><th>Risco</th><th style="width:110px;">Probabilidade</th><th style="width:100px;">Impacto</th><th>Mitigação</th><th style="width:120px;">Owner</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td><input placeholder="Risco"></td><td><select><option>Alta</option><option>Média</option><option>Baixa</option></select></td><td><select><option>Alto</option><option>Médio</option><option>Baixo</option></select></td><td><input placeholder="Mitigação"></td><td><input placeholder="Owner"></td></tr>
+        <tr><td>R2</td><td><input placeholder="Risco"></td><td><select><option>Alta</option><option>Média</option><option>Baixa</option></select></td><td><select><option>Alto</option><option>Médio</option><option>Baixo</option></select></td><td><input placeholder="Mitigação"></td><td><input placeholder="Owner"></td></tr>
+        <tr><td>R3</td><td><input placeholder="Risco"></td><td><select><option>Alta</option><option>Média</option><option>Baixa</option></select></td><td><select><option>Alto</option><option>Médio</option><option>Baixo</option></select></td><td><input placeholder="Mitigação"></td><td><input placeholder="Owner"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    Thomson Reuters · TR Change System · Plano de Ação · Confidencial
+  </div>
+</div>
+
+</body>
+</html>
