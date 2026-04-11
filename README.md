@@ -56,22 +56,6 @@ O objetivo é que qualquer Change Agent (humano ou artificial) consiga, a partir
 
 ---
 
-## Contexto Domínio
-
-Toda a documentação organizada por contexto de uso:
-
-| Contexto | Conteúdo |
-|---|---|
-| **[Case](contexto-dominio/case/)** | Identidade, pilares e modelo de operação do Change Agent |
-| **[Análises](contexto-dominio/analises/)** | Diagnóstico de vertical e métricas de fluxo |
-| **[Relatórios](contexto-dominio/relatorios/)** | Delivery Follow-up e Feedback Loop |
-| **[Intervenções](contexto-dominio/intervencoes/)** | Plano de Ação e linguagem de produto |
-| **[Histórico](contexto-dominio/historico/)** | Rituais de governança e roadmap de evolução |
-
-> [Ver mapa completo →](contexto-dominio/)
-
----
-
 ## Quick Start
 
 ### Por que este repositório existe
