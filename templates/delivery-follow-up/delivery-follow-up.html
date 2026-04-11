@@ -216,6 +216,17 @@
       <div class="field-group"><label>Velocity (features/sprint)</label><input type="text" data-field="prog-velocity" placeholder="Ex.: 8"></div>
       <div class="field-group"><label>Features no Backlog</label><input type="text" data-field="prog-backlog" placeholder="Ex.: 23"></div>
     </div>
+
+    <h3 style="margin-top:20px;">1.1 Consolidado por Frente</h3>
+    <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Quebre os números por área / frente de desenvolvimento.</p>
+    <table class="ed-table" id="tbl-frentes">
+      <thead><tr><th>Frente</th><th style="width:110px;">Total Features</th><th style="width:100px;">Entregues</th><th style="width:110px;">Em Andamento</th><th style="width:100px;">Atrasadas</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Ex.: Contábil"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Ex.: Folha"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-frentes')">+ Adicionar frente</button></div>
   </div>
 
   <!-- ENTREGAS DO PERÍODO -->
@@ -429,7 +440,7 @@
     document.querySelectorAll('[data-field]').forEach(el => {
       data[el.getAttribute('data-field')] = el.value;
     });
-    const tables = ['tbl-pendencias','tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
+    const tables = ['tbl-pendencias','tbl-frentes','tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
     tables.forEach(id => {
       const tbl = document.getElementById(id);
       if (!tbl) return;
@@ -459,7 +470,7 @@
       const key = el.getAttribute('data-field');
       if (data[key] !== undefined) el.value = data[key];
     });
-    const tables = ['tbl-pendencias','tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
+    const tables = ['tbl-pendencias','tbl-frentes','tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
     tables.forEach(id => {
       if (!data[id]) return;
       const tbl = document.getElementById(id);
@@ -890,6 +901,116 @@
         { text: p.label, options: { fontSize: 8, color: GR['500'] } }
       ], { x: x + 0.15, y: 3.4, w: 3.3, h: 0.55, valign: 'middle' });
     });
+
+    // ── Frentes breakdown (bottom half) ──
+    const frentes = goodRows(data['tbl-frentes']);
+    if (frentes.length > 0) {
+      s.addText('VISÃO POR ÁREA — FEATURES', {
+        x: 0.5, y: 4.2, w: 10, h: 0.3, fontSize: 9, bold: true, color: TR.dark
+      });
+
+      const nf = Math.min(frentes.length, 6);
+      const fGap = 0.15;
+      const maxCW = 3.0;
+      let cW = (12.3 - (nf - 1) * fGap) / nf;
+      if (cW > maxCW) cW = maxCW;
+      const usedW = nf * cW + (nf - 1) * fGap;
+      const startX = 0.5 + (12.3 - usedW) / 2;
+      const cH = 2.3;
+      const cY = 4.55;
+
+      frentes.slice(0, 6).forEach((r, fi) => {
+        const nome = cv(r, 0) || 'Frente ' + (fi + 1);
+        const total = parseInt(cv(r, 1)) || 0;
+        const entregues = parseInt(cv(r, 2)) || 0;
+        const emAnd = parseInt(cv(r, 3)) || 0;
+        const atrasadas = parseInt(cv(r, 4)) || 0;
+        const pct = total > 0 ? Math.round((entregues / total) * 100) : 0;
+        const gapPP = pct - 100;
+        const ringColor = pct >= 90 ? '1E6091' : pct >= 75 ? 'D97706' : 'DC2626';
+
+        const cx = startX + fi * (cW + fGap);
+
+        s.addShape('rect', {
+          x: cx, y: cY, w: cW, h: cH,
+          fill: { color: 'FFFFFF' }, line: { color: GR['200'], pt: 1 }, rectRadius: 0.04
+        });
+
+        s.addText(nome, {
+          x: cx + 0.12, y: cY + 0.08, w: cW * 0.55, h: 0.22,
+          fontSize: 10, bold: true, color: GR['900']
+        });
+        const badgeT = total + ' features';
+        const badgeW = Math.max(0.72, badgeT.length * 0.06 + 0.22);
+        s.addShape('rect', {
+          x: cx + cW - badgeW - 0.12, y: cY + 0.1, w: badgeW, h: 0.19,
+          fill: { color: ringColor }, rectRadius: 0.095
+        });
+        s.addText(badgeT, {
+          x: cx + cW - badgeW - 0.12, y: cY + 0.1, w: badgeW, h: 0.19,
+          align: 'center', fontSize: 7, bold: true, color: 'FFFFFF'
+        });
+
+        const ringSz = Math.min(0.9, cW * 0.32);
+        const rX = cx + 0.15;
+        const rY = cY + 0.42;
+
+        s.addChart(pptx.charts.DOUGHNUT, [{
+          name: 'Data', labels: ['Entregues', 'Restante'],
+          values: [pct || 0, (100 - pct) || 100]
+        }], {
+          x: rX, y: rY, w: ringSz, h: ringSz,
+          showTitle: false, showLegend: false,
+          showValue: false, showCatName: false, showSerName: false,
+          dataLabelPosition: 'none',
+          chartColors: [ringColor, 'E5E7EB'],
+          dataBorder: { pt: 0, color: 'FFFFFF' },
+          holeSize: 62
+        });
+
+        s.addText(pct + '%', {
+          x: rX, y: rY + ringSz * 0.2, w: ringSz, h: ringSz * 0.4,
+          align: 'center', fontSize: 13, bold: true, color: ringColor
+        });
+        s.addText('REAL', {
+          x: rX, y: rY + ringSz * 0.52, w: ringSz, h: 0.15,
+          align: 'center', fontSize: 5.5, color: GR['500']
+        });
+
+        const stX = cx + ringSz + 0.35;
+        const stW = cW - ringSz - 0.5;
+        const statsData = [
+          ['Entregues', entregues], ['Em andamento', emAnd],
+          ['Atrasadas', atrasadas], ['Total features', total]
+        ];
+        statsData.forEach((st, si) => {
+          const sy = cY + 0.48 + si * 0.27;
+          s.addText(st[0], {
+            x: stX, y: sy, w: stW - 0.35, h: 0.24,
+            fontSize: 7.5, color: GR['500'], valign: 'middle'
+          });
+          s.addText(String(st[1]), {
+            x: stX + stW - 0.45, y: sy, w: 0.45, h: 0.24,
+            fontSize: 8.5, bold: true, color: GR['900'], align: 'right', valign: 'middle'
+          });
+        });
+
+        s.addShape('line', {
+          x: cx + 0.1, y: cY + cH - 0.35, w: cW - 0.2, h: 0,
+          line: { color: GR['200'], pt: 0.5 }
+        });
+        s.addText('Ideal: 100%', {
+          x: cx + 0.12, y: cY + cH - 0.3, w: cW * 0.5, h: 0.22,
+          fontSize: 7, color: GR['500']
+        });
+        const gapColor = gapPP >= -5 ? SEM.green : gapPP >= -15 ? SEM.amber : SEM.red;
+        s.addText(gapPP + 'pp', {
+          x: cx + cW * 0.5, y: cY + cH - 0.3, w: cW * 0.4, h: 0.22,
+          align: 'right', fontSize: 9, bold: true, color: gapColor
+        });
+      });
+    }
+
     addSlideFooter(s);
 
     // ── Slide 3: Entregas ──
