@@ -290,7 +290,10 @@ O Change Agent utiliza os artefatos deste repositório:
 | **Template de Diagnóstico** | Ao iniciar atuação em uma nova vertical/time | [templates/diagnostico/](../templates/diagnostico/) |
 | **Template de Delivery Follow-up** | A cada cadência quinzenal de acompanhamento | [templates/delivery-follow-up/](../templates/delivery-follow-up/) |
 | **Template de Plano de Ação** | Ao identificar um problema que exige intervenção estruturada | [templates/plano-de-acao/](../templates/plano-de-acao/) |
+| **Template de Feedback Loop** | Ao final de cada quarter, para retrospectiva trimestral de transformação | [templates/feedback-loop/](../templates/feedback-loop/) |
+| **Rituais de Governança** | Referência para cadências, agendas e critérios dos 4 rituais | [rituais/governanca.md](../rituais/governanca.md) |
 | **Guia: Métricas de Fluxo** | Para evoluir o Delivery Follow-up com dados de fluxo (caminho progressivo) | [guias/metricas-de-fluxo.md](../guias/metricas-de-fluxo.md) |
+| **Guia: Linguagem de Produto** | Para padronizar linguagem de itens de trabalho orientada a negócio | [guias/linguagem-de-produto.md](../guias/linguagem-de-produto.md) |
 
 ---
 

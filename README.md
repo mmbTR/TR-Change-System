@@ -76,12 +76,17 @@ TR-Change-System/
 │   │   ├── delivery-follow-up.md   # Template de follow-up (Markdown)
 │   │   ├── delivery-follow-up.html # Versão visual executiva
 │   │   └── generate_pptx.py       # Gerador de PPTX
-│   └── plano-de-acao/
-│       ├── plano-de-acao.md        # Template de plano de ação (Markdown)
-│       └── plano-de-acao.html      # Versão visual interativa
-├── rituais/                        # (em construção)
+│   ├── plano-de-acao/
+│   │   ├── plano-de-acao.md        # Template de plano de ação (Markdown)
+│   │   └── plano-de-acao.html      # Versão visual interativa
+│   └── feedback-loop/
+│       ├── feedback-loop.md        # Template de feedback loop trimestral (Markdown)
+│       └── feedback-loop.html      # Versão visual interativa
+├── rituais/
+│   └── governanca.md              # 4 rituais do Change Agent (cadências, agendas, critérios)
 ├── guias/
-│   └── metricas-de-fluxo.md       # Guia de adoção progressiva de métricas de fluxo
+│   ├── metricas-de-fluxo.md       # Guia de adoção progressiva de métricas de fluxo
+│   └── linguagem-de-produto.md    # Padrão de linguagem de produto para itens de trabalho
 ├── assets/
 │   ├── img/                        # Imagens e ilustrações
 │   └── css/                        # CSS compartilhado
@@ -97,8 +102,8 @@ Veja o [ROADMAP.md](ROADMAP.md) para as próximas entregas planejadas.
 
 | Semana | Entrega |
 |---|---|
-| **S1** (atual) | Playbook, Diagnóstico, Delivery Follow-up, Plano de Ação |
-| **S2** | Rituais de governança, Guia de linguagem de produto |
+| **S1** | Playbook, Diagnóstico, Delivery Follow-up, Plano de Ação, Guia de Métricas de Fluxo |
+| **S2** (atual) | Rituais de governança, Guia de linguagem de produto, Feedback Loop |
 | **S3** | Guia de dashboards e indicadores, Sprint Health Check |
 | **S4** | Guia de roadmap trimestral, Fluxo de gestão de demandas |
 

@@ -11,9 +11,9 @@ Criar um **operating system de transformação** completo para que Change Agents
 
 ---
 
-## Semana 1 — Fundação (atual)
+## Semana 1 — Fundação
 
-**Status:** Em execução
+**Status:** Concluída
 
 | # | Entrega | Formato | Status |
 |---|---|---|---|
@@ -23,18 +23,19 @@ Criar um **operating system de transformação** completo para que Change Agents
 | 1.4 | Template de Plano de Ação | Markdown + HTML | Publicado |
 | 1.5 | Identidade visual e imagens | CSS + PNG | Publicado |
 | 1.6 | README e estrutura do repositório | Markdown | Publicado |
+| 1.7 | Guia de Métricas de Fluxo | Markdown | Publicado |
 
 ---
 
-## Semana 2 — Rituais e Linguagem
+## Semana 2 — Rituais e Linguagem (atual)
 
-**Status:** Planejado
+**Status:** Concluída
 
-| # | Entrega | Formato | Descrição |
+| # | Entrega | Formato | Status |
 |---|---|---|---|
-| 2.1 | Rituais de governança | Markdown | Cadências, agendas, participantes e critérios |
-| 2.2 | Guia de linguagem de produto | Markdown | Padrão para itens de trabalho orientados a negócio |
-| 2.3 | Template de feedback loop | Markdown + HTML | Retrospectiva trimestral com indicadores |
+| 2.1 | Rituais de governança (4 rituais) | Markdown | Publicado |
+| 2.2 | Guia de linguagem de produto | Markdown | Publicado |
+| 2.3 | Template de feedback loop | Markdown + HTML | Publicado |
 
 ---
 
