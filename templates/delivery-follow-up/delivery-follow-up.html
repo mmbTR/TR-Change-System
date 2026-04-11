@@ -186,6 +186,20 @@
     </div>
   </div>
 
+  <!-- PENDÊNCIAS DA ÚLTIMA REUNIÃO -->
+  <div class="section-card" style="border-left: 4px solid var(--tr-green-mid);">
+    <h2>Pendencias da ultima Reuniao</h2>
+    <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Itens pendentes do follow-up anterior que precisam de acompanhamento.</p>
+    <table class="ed-table" id="tbl-pendencias">
+      <thead><tr><th>Pendencia</th><th style="width:100px;">Owner</th><th style="width:90px;">Status</th><th>Observacao</th><th style="width:30px;"></th></tr></thead>
+      <tbody>
+        <tr><td><input placeholder="Descricao da pendencia"></td><td><input placeholder="Owner"></td><td><select class="sem-select"><option>🟡</option><option>🟢</option><option>🔴</option></select></td><td><input placeholder="Observacao / resolucao"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Descricao da pendencia"></td><td><input placeholder="Owner"></td><td><select class="sem-select"><option>🟡</option><option>🟢</option><option>🔴</option></select></td><td><input placeholder="Observacao / resolucao"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-pendencias')">+ Adicionar pendencia</button></div>
+  </div>
+
   <!-- DASHBOARD KPIs -->
   <div class="section-card">
     <h2>1. Dashboard Consolidado</h2>
@@ -415,7 +429,7 @@
     document.querySelectorAll('[data-field]').forEach(el => {
       data[el.getAttribute('data-field')] = el.value;
     });
-    const tables = ['tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
+    const tables = ['tbl-pendencias','tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
     tables.forEach(id => {
       const tbl = document.getElementById(id);
       if (!tbl) return;
@@ -445,7 +459,7 @@
       const key = el.getAttribute('data-field');
       if (data[key] !== undefined) el.value = data[key];
     });
-    const tables = ['tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
+    const tables = ['tbl-pendencias','tbl-concluidas','tbl-andamento','tbl-atencao','tbl-riscos','tbl-milestones','tbl-enablers','tbl-decisoes'];
     tables.forEach(id => {
       if (!data[id]) return;
       const tbl = document.getElementById(id);
@@ -725,10 +739,49 @@
     const pptx = new PptxGenJS();
     pptx.layout = 'LAYOUT_WIDE';
 
-    // ── Slide 1: Dashboard ──
+    const pendencias = goodRows(data['tbl-pendencias']);
+    const riscos = goodRows(data['tbl-riscos']);
+    const hasPend = pendencias.length > 0;
+    const hasRiscos = riscos.length > 0;
+
+    // ── Slide 1: Recap & Issues & Action Plan ──
+    if (hasPend || hasRiscos) {
+      let s = pptx.addSlide();
+      addSlideHeader(s, 'TR Change System · Delivery Follow-up',
+        'Recap & Issues & Action Plan',
+        produto + ' · ' + periodo + '   ·   ' + (fmtDate(meta.data) || '') + '   ·   Confidencial');
+
+      let yy = 1.45;
+
+      if (hasPend) {
+        s.addText('PENDENCIAS DA ULTIMA REUNIAO', { x: 0.5, y: yy, w: 10, h: 0.3, fontSize: 9, bold: true, color: TR.mid });
+        yy += 0.35;
+        const hdr = ['Pendencia', 'Owner', 'Status', 'Observacao'];
+        const rows = pendencias.map(r => [cv(r, 0), cv(r, 1), emojiLabel(cv(r, 2)), cv(r, 3)]);
+        const t = tblOpts(0.5, yy, 12.3, [4.5, 1.8, 1.5, 4.5], hdr, rows);
+        pendencias.forEach((r, i) => applyStatusCell(t.rows, i + 1, 2, cv(r, 2)));
+        s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
+        yy += 0.35 * (rows.length + 1) + 0.35;
+      }
+
+      if (hasRiscos) {
+        const riscosY = hasPend ? yy : 1.55;
+        s.addText('RISCOS E PLANO DE ACAO', { x: 0.5, y: riscosY, w: 10, h: 0.3, fontSize: 9, bold: true, color: SEM.red });
+        const tblY = riscosY + 0.35;
+        const hdr = ['Sev.', 'Risco', 'Area Afetada', 'Plano de Acao', 'Owner', 'Prazo'];
+        const rows = riscos.map(r => [emojiLabel(cv(r, 0)), cv(r, 1), cv(r, 2), cv(r, 3), cv(r, 4), fmtDate(cv(r, 5))]);
+        const t = tblOpts(0.5, tblY, 12.3, [1.3, 3.0, 2.0, 3.0, 1.5, 1.5], hdr, rows);
+        riscos.forEach((r, i) => applyStatusCell(t.rows, i + 1, 0, cv(r, 0)));
+        s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
+      }
+
+      addSlideFooter(s);
+    }
+
+    // ── Slide 2: Dashboard ──
     let s = pptx.addSlide();
-    addSlideHeader(s, 'TR Change System · Delivery Follow-up', produto + ' · ' + periodo,
-      (fmtDate(meta.data) || '') + '   ·   ' + (meta.responsavel || '') + '   ·   Confidencial');
+    addSlideHeader(s, 'Delivery Follow-up', '2. Dashboard Consolidado',
+      produto + ' · ' + periodo);
 
     const kpis = [
       { key: 'kpi-assumidas', label: 'ENTREGAS ASSUMIDAS', color: BLUE },
@@ -761,9 +814,9 @@
     });
     addSlideFooter(s);
 
-    // ── Slide 2: Entregas ──
+    // ── Slide 3: Entregas ──
     s = pptx.addSlide();
-    addSlideHeader(s, 'Delivery Follow-up', '2. Principais Entregas do Periodo');
+    addSlideHeader(s, 'Delivery Follow-up', '3. Principais Entregas do Periodo');
     let yy = 1.45;
 
     const concluidas = goodRows(data['tbl-concluidas']);
@@ -799,19 +852,6 @@
       s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
     }
     addSlideFooter(s);
-
-    // ── Slide 3: Riscos ──
-    const riscos = goodRows(data['tbl-riscos']);
-    if (riscos.length) {
-      s = pptx.addSlide();
-      addSlideHeader(s, 'Delivery Follow-up', '3. Riscos e Plano de Acao');
-      const hdr = ['Sev.', 'Risco', 'Area Afetada', 'Plano de Acao', 'Owner', 'Prazo'];
-      const rows = riscos.map(r => [emojiLabel(cv(r, 0)), cv(r, 1), cv(r, 2), cv(r, 3), cv(r, 4), fmtDate(cv(r, 5))]);
-      const t = tblOpts(0.5, 1.55, 12.3, [1.3, 3.0, 2.0, 3.0, 1.5, 1.5], hdr, rows);
-      riscos.forEach((r, i) => applyStatusCell(t.rows, i + 1, 0, cv(r, 0)));
-      s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
-      addSlideFooter(s);
-    }
 
     // ── Slide 4: Milestones ──
     const milestones = goodRows(data['tbl-milestones']);
