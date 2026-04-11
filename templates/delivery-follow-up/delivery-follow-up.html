@@ -730,6 +730,78 @@
     };
   }
 
+  // ── Cover & Transition slide builders ──
+  const TR_RED = 'D14210';
+  const BEIGE = 'F5E6C8';
+  const BEIGE_LINE = 'C4A46A';
+
+  function buildSprintLabel(periodo, dataVal) {
+    const sm = (periodo || '').match(/sprint\s*(\d+)/i);
+    const num = sm ? sm[1].padStart(2, '0') : '';
+    let year = '';
+    if (dataVal) { try { year = new Date(dataVal).getFullYear(); } catch(e){} }
+    if (!year) { const ym = (periodo || '').match(/20\d{2}/); if (ym) year = ym[0]; }
+    return (year && num) ? year + '_S' + num : periodo;
+  }
+
+  function addCoverSlide(pptx, produto, periodo, dataVal) {
+    const s = pptx.addSlide();
+    s.background = { color: 'FFFFFF' };
+
+    const lines = [
+      { y: 0.6, x1: 2.5, x2: 13.4, dotX: 2.5 },
+      { y: 2.2, x1: -0.1, x2: 8.5,  dotX: 1.2 },
+      { y: 4.8, x1: -0.1, x2: 9.5,  dotX: 8.0 },
+    ];
+    lines.forEach(l => {
+      s.addShape('rect', { x: l.x1, y: l.y - 0.03, w: l.x2 - l.x1, h: 0.06, fill: { color: TR_RED } });
+      s.addShape('ellipse', { x: l.dotX - 0.12, y: l.y - 0.12, w: 0.24, h: 0.24, fill: { color: TR_RED } });
+    });
+
+    s.addText('Delivery Follow-up', {
+      x: 2.0, y: 2.7, w: 9, h: 1.0, fontSize: 40, fontFace: 'Arial',
+      color: GR['900'], bold: false
+    });
+
+    s.addText(produto, { x: 2.0, y: 3.6, w: 9, h: 0.4, fontSize: 14, color: GR['700'] });
+    s.addText(buildSprintLabel(periodo, dataVal), { x: 2.0, y: 3.95, w: 9, h: 0.35, fontSize: 14, color: GR['700'] });
+    s.addText(fmtDate(dataVal) || '', { x: 2.0, y: 5.2, w: 9, h: 0.35, fontSize: 14, color: GR['700'] });
+
+    s.addText('Thomson Reuters', {
+      x: 10.5, y: 6.7, w: 2.5, h: 0.4, align: 'right', fontSize: 10, color: GR['500']
+    });
+  }
+
+  function addTransitionSlide(pptx, title) {
+    const s = pptx.addSlide();
+    s.background = { color: BEIGE };
+
+    const arcs = [
+      { x: 3, y: -2, w: 8, h: 10 }, { x: 1, y: 0, w: 10, h: 9 },
+      { x: 5, y: -1, w: 6, h: 11 }, { x: -1, y: 1, w: 12, h: 7 },
+    ];
+    arcs.forEach(a => {
+      s.addShape('ellipse', {
+        x: a.x, y: a.y, w: a.w, h: a.h,
+        fill: { type: 'none' }, line: { color: BEIGE_LINE, pt: 1.2 }
+      });
+    });
+
+    const dots = [{ x: 1.5, y: 1.8 }, { x: 6.5, y: 0.8 }, { x: 10.5, y: 5.5 }];
+    dots.forEach(d => {
+      s.addShape('ellipse', { x: d.x, y: d.y, w: 0.35, h: 0.35, fill: { color: BEIGE_LINE } });
+    });
+
+    s.addText(title, {
+      x: 2, y: 2.5, w: 9, h: 2.5, fontSize: 44, fontFace: 'Arial',
+      bold: true, color: TR.dark, valign: 'middle'
+    });
+
+    s.addText('Thomson Reuters', {
+      x: 10.5, y: 6.7, w: 2.5, h: 0.4, align: 'right', fontSize: 10, color: GR['500']
+    });
+  }
+
   window.gerarPPTX = function() {
     const data = serializeForm();
     const meta = data.meta || {};
@@ -739,17 +811,20 @@
     const pptx = new PptxGenJS();
     pptx.layout = 'LAYOUT_WIDE';
 
+    // ── Slide: Capa ──
+    addCoverSlide(pptx, produto, periodo, meta.data);
+
+    // ── Slide: Recap & Issues & Action Plan ──
     const pendencias = goodRows(data['tbl-pendencias']);
     const riscos = goodRows(data['tbl-riscos']);
     const hasPend = pendencias.length > 0;
     const hasRiscos = riscos.length > 0;
 
-    // ── Slide 1: Recap & Issues & Action Plan ──
     if (hasPend || hasRiscos) {
       let s = pptx.addSlide();
-      addSlideHeader(s, 'TR Change System · Delivery Follow-up',
+      addSlideHeader(s, 'Delivery Follow-up',
         'Recap & Issues & Action Plan',
-        produto + ' · ' + periodo + '   ·   ' + (fmtDate(meta.data) || '') + '   ·   Confidencial');
+        produto + ' · ' + periodo);
 
       let yy = 1.45;
 
@@ -777,6 +852,9 @@
 
       addSlideFooter(s);
     }
+
+    // ── Slide: Transicao Roadmap ──
+    addTransitionSlide(pptx, 'Roadmap');
 
     // ── Slide 2: Dashboard ──
     let s = pptx.addSlide();
@@ -885,11 +963,11 @@
       addSlideFooter(s);
     }
 
-    // ── Slide 6: Decisoes ──
+    // ── Slide: Decisoes (se houver) ──
     const decisoes = goodRows(data['tbl-decisoes']);
     if (decisoes.length) {
       s = pptx.addSlide();
-      addSlideHeader(s, 'Delivery Follow-up', '6. Decisoes Necessarias');
+      addSlideHeader(s, 'Delivery Follow-up', 'Decisoes Necessarias');
       s.addText('Itens que requerem decisao da lideranca neste follow-up.', {
         x: 0.5, y: 1.35, w: 10, h: 0.3, fontSize: 10, color: GR['500']
       });
