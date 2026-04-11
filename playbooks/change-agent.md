@@ -30,7 +30,6 @@ A era em que o coach precisava de 4-6 semanas de assessment antes de agir acabou
 
 O que separa um Change Agent efetivo de um que "entrega relatório e torce para que algo mude" não é a capacidade analítica. É o **change work**: a habilidade de navegar a política organizacional, conectar evidências a compromissos que a liderança já assumiu publicamente, construir cenários com timelines concretos, e fazer a recomendação certa aterrissar com a pessoa certa no momento certo.
 
-> O assessment era o preço de entrada. Agora o preço de entrada é pago antes de você entrar na sala. O dia 1 é o trabalho real.
 
 ### O que muda
 
