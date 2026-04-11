@@ -79,6 +79,7 @@ Ao iniciar atuação em uma nova vertical, o Diagnóstico mapeia o estado atual 
 A cada cadência quinzenal, use o [Delivery Follow-up](templates/delivery-follow-up/delivery-follow-up.html) para comunicar progresso à liderança. Formatos disponíveis:
 - **HTML** — [versão visual executiva](templates/delivery-follow-up/delivery-follow-up.html)
 - **PPTX** — gere com `python generate_pptx.py dados.json`
+- **[Guia de utilização](templates/delivery-follow-up/como-funciona/)** — passo a passo completo para Change Agents
 
 ### 4. Plano de Ação
 
