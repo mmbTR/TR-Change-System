@@ -284,9 +284,9 @@
     <table class="ed-table" id="tbl-milestones">
       <thead><tr><th>Iniciativa / Frente</th><th>Resultado esperado</th><th style="width:90px;">Baseline</th><th style="width:90px;">Valor Atual</th><th style="width:100px;">Previsao</th><th style="width:70px;">Status</th><th style="width:30px;"></th></tr></thead>
       <tbody>
-        <tr><td><input placeholder="Ex.: Adocao Cloud"></td><td><input placeholder="Ex.: NPS de 72 para 80"></td><td><input placeholder="Ex.: 72"></td><td><input placeholder="Ex.: 76"></td><td><input placeholder="Mes/Ano"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
-        <tr><td><input placeholder="Ex.: Reducao de Churn"></td><td><input placeholder="Ex.: Churn de 5% para 3%"></td><td><input placeholder="Ex.: 5%"></td><td><input placeholder="Ex.: 4.2%"></td><td><input placeholder="Mes/Ano"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
-        <tr><td><input placeholder="Ex.: Automacao Fiscal"></td><td><input placeholder="Ex.: 100% clientes migrados"></td><td><input placeholder="Ex.: 40%"></td><td><input placeholder="Ex.: 65%"></td><td><input placeholder="Mes/Ano"></td><td><select class="sem-select"><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Ex.: Adocao Cloud"></td><td><input placeholder="Ex.: NPS de 72 para 80"></td><td><input placeholder="Ex.: 72"></td><td><input placeholder="Ex.: 76"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Ex.: Reducao de Churn"></td><td><input placeholder="Ex.: Churn de 5% para 3%"></td><td><input placeholder="Ex.: 5%"></td><td><input placeholder="Ex.: 4.2%"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Ex.: Automacao Fiscal"></td><td><input placeholder="Ex.: 100% clientes migrados"></td><td><input placeholder="Ex.: 40%"></td><td><input placeholder="Ex.: 65%"></td><td><input type="date"></td><td><select class="sem-select"><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
       </tbody>
     </table>
     <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-milestones')">+ Adicionar item</button></div>
@@ -1118,7 +1118,7 @@
       s = pptx.addSlide();
       addSlideHeader(s, 'Delivery Follow-up', '4. Roadmap');
       const hdr = ['Iniciativa / Frente', 'Resultado esperado', 'Baseline', 'Valor Atual', 'Previsao', 'Status'];
-      const rows = milestones.map(r => [cv(r, 0), cv(r, 1), cv(r, 2), cv(r, 3), cv(r, 4), emojiLabel(cv(r, 5))]);
+      const rows = milestones.map(r => [cv(r, 0), cv(r, 1), cv(r, 2), cv(r, 3), fmtDate(cv(r, 4)), emojiLabel(cv(r, 5))]);
       const t = tblOpts(0.5, 1.55, 12.3, [2.5, 3.0, 1.5, 1.5, 1.8, 2.0], hdr, rows);
       milestones.forEach((r, i) => applyStatusCell(t.rows, i + 1, 5, cv(r, 5)));
       s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });

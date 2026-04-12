@@ -396,7 +396,7 @@ def slide_roadmap(prs, data):
     for r in milestones:
         rows.append([
             cell_val(r, 0), cell_val(r, 1), cell_val(r, 2),
-            cell_val(r, 3), cell_val(r, 4), status_label(cell_val(r, 5))
+            cell_val(r, 3), format_date(cell_val(r, 4)), status_label(cell_val(r, 5))
         ])
 
     t = build_table(
