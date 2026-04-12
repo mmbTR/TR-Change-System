@@ -29,24 +29,24 @@ O objetivo é que qualquer Change Agent (humano ou artificial) consiga, a partir
 
 <table>
 <tr>
-<td align="center" width="25%">
-<img src="assets/img/trilha-playbook.png" width="120"><br>
+<td align="center" valign="top" width="25%">
+<img src="assets/img/trilha-playbook.png" width="100"><br>
 <strong><a href="playbooks/change-agent.html">Playbook</a></strong><br>
 <sub>Identidade, pilares, modelo de operação e outcomes do Change Agent</sub>
 </td>
-<td align="center" width="25%">
-<img src="assets/img/trilha-diagnostico.png" width="120"><br>
+<td align="center" valign="top" width="25%">
+<img src="assets/img/trilha-diagnostico.png" width="100"><br>
 <strong><a href="https://github.com/users/mmbTR/projects/2">Diagnóstico</a></strong><br>
 <sub>Canvas de avaliação estruturada em 6 blocos com semáforo</sub><br>
 <sub>🔨 <em>Em construção — acompanhe no projeto</em></sub>
 </td>
-<td align="center" width="25%">
-<img src="assets/img/trilha-delivery.png" width="120"><br>
+<td align="center" valign="top" width="25%">
+<img src="assets/img/trilha-delivery.png" width="100"><br>
 <strong><a href="templates/delivery-follow-up/delivery-follow-up.html">Delivery Follow-up</a></strong><br>
 <sub>Status executivo quinzenal com KPIs, riscos e enablers</sub>
 </td>
-<td align="center" width="25%">
-<img src="assets/img/trilha-plano-acao.png" width="120"><br>
+<td align="center" valign="top" width="25%">
+<img src="assets/img/trilha-plano-acao.png" width="100"><br>
 <strong><a href="https://github.com/users/mmbTR/projects/2">Plano de Ação</a></strong><br>
 <sub>Intervenção estruturada com ondas de execução</sub><br>
 <sub>🔨 <em>Em construção — acompanhe no projeto</em></sub>
