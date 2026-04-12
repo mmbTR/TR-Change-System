@@ -4,7 +4,7 @@
 
 # TR Change | Forge Enabler
 
-**Operating System de Transformação** — repositório interno da Thomson Reuters para escalar o modelo de atuação do Change Agent em qualquer vertical.
+**Forge Enabler** — repositório interno da Thomson Reuters para escalar o modelo de atuação do Change Agent em qualquer vertical.
 
 Playbooks, templates, rituais e artefatos acionáveis para que Change Agents repliquem transformação com clareza, diagnóstico e dados.
 
