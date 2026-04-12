@@ -26,7 +26,9 @@
   .toolbar .sep { opacity: 0.2; font-size: 1.2rem; }
 
   .data-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+  .data-grid-5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 12px; }
   .data-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .kpi-card .kpi-auto { width: 80px; text-align: center; font-size: 2rem; font-weight: 800; line-height: 1; font-family: inherit; color: #6d28d9; }
 
   .kpi-card { text-align: center; padding: 18px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); position: relative; }
   .kpi-card .kpi-input {
@@ -203,9 +205,10 @@
   <!-- DASHBOARD KPIs -->
   <div class="section-card">
     <h2>1. Dashboard Consolidado</h2>
-    <div class="data-grid">
+    <div class="data-grid-5">
       <div class="kpi-card"><input class="kpi-input blue" type="number" min="0" value="0" data-field="kpi-assumidas"><div class="kpi-label">Entregas Assumidas</div></div>
       <div class="kpi-card"><input class="kpi-input green" type="number" min="0" value="0" data-field="kpi-realizadas"><div class="kpi-label">Entregas Realizadas</div></div>
+      <div class="kpi-card"><span class="kpi-auto" id="kpi-andamento-auto">0</span><div class="kpi-label">Iniciativas em Andamento</div></div>
       <div class="kpi-card"><input class="kpi-input red" type="number" min="0" value="0" data-field="kpi-bloqueadas"><div class="kpi-label">Bloqueadas</div></div>
       <div class="kpi-card"><input class="kpi-input amber" type="number" min="0" value="0" data-field="kpi-atrasadas"><div class="kpi-label">Atrasadas</div></div>
     </div>
@@ -220,10 +223,10 @@
     <h3 style="margin-top:20px;">1.1 Consolidado por Frente</h3>
     <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:12px;">Quebre os números por área / frente de desenvolvimento.</p>
     <table class="ed-table" id="tbl-frentes">
-      <thead><tr><th>Frente</th><th style="width:110px;">Total Features</th><th style="width:100px;">Entregues</th><th style="width:110px;">Em Andamento</th><th style="width:100px;">Atrasadas</th><th style="width:30px;"></th></tr></thead>
+      <thead><tr><th>Frente</th><th style="width:110px;">Total Features</th><th style="width:100px;">Entregues</th><th style="width:110px;">Em Andamento</th><th style="width:100px;">Atrasadas</th><th style="width:80px;">Meta %</th><th style="width:30px;"></th></tr></thead>
       <tbody>
-        <tr><td><input placeholder="Ex.: Contábil"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
-        <tr><td><input placeholder="Ex.: Folha"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Ex.: Contábil"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" max="100" placeholder="100" style="width:60px;"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><input placeholder="Ex.: Folha"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" placeholder="0"></td><td><input type="number" min="0" max="100" placeholder="100" style="width:60px;"></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
       </tbody>
     </table>
     <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-frentes')">+ Adicionar frente</button></div>
@@ -282,14 +285,14 @@
   <div class="section-card">
     <h2>4. Roadmap</h2>
     <table class="ed-table" id="tbl-milestones">
-      <thead><tr><th>Iniciativa / Frente</th><th>Resultado esperado</th><th style="width:90px;">Baseline</th><th style="width:90px;">Valor Atual</th><th style="width:100px;">Previsao</th><th style="width:70px;">Status</th><th style="width:30px;"></th></tr></thead>
+      <thead><tr><th style="width:90px;">Tipo</th><th>Iniciativa / Frente</th><th>Resultado esperado</th><th style="width:90px;" class="roadmap-col3">Baseline</th><th style="width:90px;" class="roadmap-col4">Valor Atual</th><th style="width:100px;">Previsao</th><th style="width:70px;">Status</th><th style="width:30px;"></th></tr></thead>
       <tbody>
-        <tr><td><input placeholder="Ex.: Adocao Cloud"></td><td><input placeholder="Ex.: NPS de 72 para 80"></td><td><input placeholder="Ex.: 72"></td><td><input placeholder="Ex.: 76"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
-        <tr><td><input placeholder="Ex.: Reducao de Churn"></td><td><input placeholder="Ex.: Churn de 5% para 3%"></td><td><input placeholder="Ex.: 5%"></td><td><input placeholder="Ex.: 4.2%"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
-        <tr><td><input placeholder="Ex.: Automacao Fiscal"></td><td><input placeholder="Ex.: 100% clientes migrados"></td><td><input placeholder="Ex.: 40%"></td><td><input placeholder="Ex.: 65%"></td><td><input type="date"></td><td><select class="sem-select"><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><select class="sem-select" onchange="onRoadmapTipoChange(this)"><option value="Outcome">Outcome</option><option value="Projeto">Projeto</option></select></td><td><input placeholder="Ex.: Adocao Cloud"></td><td><input placeholder="Ex.: NPS de 72 para 80"></td><td><input placeholder="Ex.: 72" class="roadmap-c3"></td><td><input placeholder="Ex.: 76" class="roadmap-c4"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><select class="sem-select" onchange="onRoadmapTipoChange(this)"><option value="Outcome">Outcome</option><option value="Projeto">Projeto</option></select></td><td><input placeholder="Ex.: Reducao de Churn"></td><td><input placeholder="Ex.: Churn de 5% para 3%"></td><td><input placeholder="Ex.: 5%" class="roadmap-c3"></td><td><input placeholder="Ex.: 4.2%" class="roadmap-c4"></td><td><input type="date"></td><td><select class="sem-select"><option>🟢</option><option>🟡</option><option>🔴</option><option>⬜</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
+        <tr><td><select class="sem-select" onchange="onRoadmapTipoChange(this)"><option value="Projeto">Projeto</option><option value="Outcome">Outcome</option></select></td><td><input placeholder="Ex.: Migracao Plataforma"></td><td><input placeholder="Ex.: 100% clientes migrados"></td><td><input placeholder="Ex.: 40%" class="roadmap-c3"></td><td><input placeholder="Ex.: 65%" class="roadmap-c4"></td><td><input type="date"></td><td><select class="sem-select"><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td><td><button class="btn-del" onclick="delRow(this)">x</button></td></tr>
       </tbody>
     </table>
-    <div class="btn-row"><button class="btn-add" onclick="addRow('tbl-milestones')">+ Adicionar item</button></div>
+    <div class="btn-row"><button class="btn-add" onclick="addRoadmapRow()">+ Adicionar item</button></div>
   </div>
 
   <!-- ENABLERS -->
@@ -496,6 +499,10 @@
       if (id === 'tbl-decisoes') renumberDecisoes();
     });
     atualizarLabel();
+    updateAndamentoCount();
+    document.querySelectorAll('#tbl-milestones tbody select').forEach(sel => {
+      if (sel.closest('td') === sel.closest('tr').querySelector('td')) onRoadmapTipoChange(sel);
+    });
   }
 
   // ── Rascunho (local) ──
@@ -649,6 +656,7 @@
     clone.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
     clone.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; });
     tbody.appendChild(clone);
+    updateAndamentoCount();
   };
 
   window.addDecisaoRow = function() {
@@ -671,6 +679,49 @@
     if (tbody.rows.length <= 1) return;
     tr.remove();
     if (tbody.closest('#tbl-decisoes')) renumberDecisoes();
+    updateAndamentoCount();
+  };
+
+  // ── Iniciativas em Andamento (auto-computed) ──
+  function updateAndamentoCount() {
+    const tbl = document.getElementById('tbl-andamento');
+    if (!tbl) return;
+    let count = 0;
+    tbl.querySelectorAll('tbody tr').forEach(tr => {
+      const inputs = tr.querySelectorAll('input, select, textarea');
+      const hasData = Array.from(inputs).some(el => (el.value || '').trim() !== '' && el.value !== '0');
+      if (hasData) count++;
+    });
+    const el = document.getElementById('kpi-andamento-auto');
+    if (el) el.textContent = count;
+  }
+
+  document.getElementById('tbl-andamento').addEventListener('input', updateAndamentoCount);
+
+  // ── Roadmap Tipo toggle ──
+  window.onRoadmapTipoChange = function(sel) {
+    const tr = sel.closest('tr');
+    if (!tr) return;
+    const tipo = sel.value;
+    const c3 = tr.querySelector('.roadmap-c3');
+    const c4 = tr.querySelector('.roadmap-c4');
+    if (tipo === 'Projeto') {
+      if (c3) c3.placeholder = 'Ex.: 40%';
+      if (c4) c4.placeholder = 'Ex.: 65%';
+    } else {
+      if (c3) c3.placeholder = 'Ex.: 72';
+      if (c4) c4.placeholder = 'Ex.: 76';
+    }
+  };
+
+  window.addRoadmapRow = function() {
+    addRow('tbl-milestones');
+    const tbl = document.getElementById('tbl-milestones');
+    const lastRow = tbl.querySelector('tbody tr:last-child');
+    if (lastRow) {
+      const sel = lastRow.querySelector('select');
+      if (sel) onRoadmapTipoChange(sel);
+    }
   };
 
   // ── PPTX Generation (PptxGenJS) ──
@@ -932,19 +983,23 @@
     addSlideHeader(s, 'Delivery Follow-up', '2. Dashboard Consolidado',
       produto + ' · ' + periodo);
 
+    const andamentoCount = goodRows(data['tbl-andamento']).length;
     const kpis = [
       { key: 'kpi-assumidas', label: 'ENTREGAS ASSUMIDAS', color: BLUE },
       { key: 'kpi-realizadas', label: 'ENTREGAS REALIZADAS', color: '166534' },
+      { key: '_andamento', label: 'INICIATIVAS EM ANDAMENTO', color: '6D28D9', value: String(andamentoCount) },
       { key: 'kpi-bloqueadas', label: 'BLOQUEADAS', color: '991B1B' },
       { key: 'kpi-atrasadas', label: 'ATRASADAS', color: '92400E' },
     ];
+    const kpiW = 2.3;
+    const kpiGap = (12.3 - 5 * kpiW) / 4;
     kpis.forEach((k, i) => {
-      const x = 0.7 + i * 3.05;
-      s.addShape('rect', { x: x, y: 1.55, w: 2.8, h: 1.05, fill: { color: 'FFFFFF' }, line: { color: GR['200'], pt: 1 } });
+      const x = 0.5 + i * (kpiW + kpiGap);
+      s.addShape('rect', { x: x, y: 1.55, w: kpiW, h: 1.05, fill: { color: 'FFFFFF' }, line: { color: GR['200'], pt: 1 } });
       s.addText([
-        { text: (data[k.key] || '0') + '\n', options: { fontSize: 32, bold: true, color: k.color } },
-        { text: k.label, options: { fontSize: 7, color: GR['500'] } }
-      ], { x: x, y: 1.6, w: 2.8, h: 0.95, align: 'center', valign: 'middle' });
+        { text: (k.value || data[k.key] || '0') + '\n', options: { fontSize: 30, bold: true, color: k.color } },
+        { text: k.label, options: { fontSize: 6.5, color: GR['500'] } }
+      ], { x: x, y: 1.6, w: kpiW, h: 0.95, align: 'center', valign: 'middle' });
     });
 
     const progs = [
@@ -985,9 +1040,10 @@
         const entregues = parseInt(cv(r, 2)) || 0;
         const emAnd = parseInt(cv(r, 3)) || 0;
         const atrasadas = parseInt(cv(r, 4)) || 0;
+        const meta = parseInt(cv(r, 5)) || 100;
         const pct = total > 0 ? Math.round((entregues / total) * 100) : 0;
-        const gapPP = pct - 100;
-        const ringColor = pct >= 90 ? '1E6091' : pct >= 75 ? 'D97706' : 'DC2626';
+        const gapPP = pct - meta;
+        const ringColor = pct >= meta * 0.9 ? '1E6091' : pct >= meta * 0.75 ? 'D97706' : 'DC2626';
 
         const cx = startX + fi * (cW + fGap);
 
@@ -1059,7 +1115,7 @@
           x: cx + 0.1, y: cY + cH - 0.35, w: cW - 0.2, h: 0,
           line: { color: GR['200'], pt: 0.5 }
         });
-        s.addText('Ideal: 100%', {
+        s.addText('Ideal: ' + meta + '%', {
           x: cx + 0.12, y: cY + cH - 0.3, w: cW * 0.5, h: 0.22,
           fontSize: 7, color: GR['500']
         });
@@ -1112,16 +1168,37 @@
     }
     addSlideFooter(s);
 
-    // ── Slide 4: Roadmap ──
+    // ── Slide 4: Roadmap (split Outcomes / Projeto) ──
     const milestones = goodRows(data['tbl-milestones']);
     if (milestones.length) {
+      const outcomes = milestones.filter(r => cv(r, 0) !== 'Projeto');
+      const projetos = milestones.filter(r => cv(r, 0) === 'Projeto');
+
       s = pptx.addSlide();
       addSlideHeader(s, 'Delivery Follow-up', '4. Roadmap');
-      const hdr = ['Iniciativa / Frente', 'Resultado esperado', 'Baseline', 'Valor Atual', 'Previsao', 'Status'];
-      const rows = milestones.map(r => [cv(r, 0), cv(r, 1), cv(r, 2), cv(r, 3), fmtDate(cv(r, 4)), emojiLabel(cv(r, 5))]);
-      const t = tblOpts(0.5, 1.55, 12.3, [2.5, 3.0, 1.5, 1.5, 1.8, 2.0], hdr, rows);
-      milestones.forEach((r, i) => applyStatusCell(t.rows, i + 1, 5, cv(r, 5)));
-      s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
+      let ry = 1.45;
+
+      if (outcomes.length) {
+        s.addText('OUTCOMES', { x: 0.5, y: ry, w: 10, h: 0.3, fontSize: 9, bold: true, color: TR.mid });
+        ry += 0.35;
+        const hdr = ['Iniciativa / Frente', 'Resultado esperado', 'Baseline', 'Valor Atual', 'Previsao', 'Status'];
+        const rows = outcomes.map(r => [cv(r, 1), cv(r, 2), cv(r, 3), cv(r, 4), fmtDate(cv(r, 5)), emojiLabel(cv(r, 6))]);
+        const t = tblOpts(0.5, ry, 12.3, [2.5, 3.0, 1.5, 1.5, 1.8, 2.0], hdr, rows);
+        outcomes.forEach((r, i) => applyStatusCell(t.rows, i + 1, 5, cv(r, 6)));
+        s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
+        ry += 0.35 * (rows.length + 1) + 0.4;
+      }
+
+      if (projetos.length) {
+        s.addText('PROJETO', { x: 0.5, y: ry, w: 10, h: 0.3, fontSize: 9, bold: true, color: BLUE });
+        ry += 0.35;
+        const hdr = ['Iniciativa / Frente', 'Resultado esperado', 'Previsto', 'Realizado', 'Previsao', 'Status'];
+        const rows = projetos.map(r => [cv(r, 1), cv(r, 2), cv(r, 3), cv(r, 4), fmtDate(cv(r, 5)), emojiLabel(cv(r, 6))]);
+        const t = tblOpts(0.5, ry, 12.3, [2.5, 3.0, 1.5, 1.5, 1.8, 2.0], hdr, rows);
+        projetos.forEach((r, i) => applyStatusCell(t.rows, i + 1, 5, cv(r, 6)));
+        s.addTable(t.rows, { x: t.x, y: t.y, w: t.w, colW: t.colW, border: t.border, rowH: t.rowH });
+      }
+
       addSlideFooter(s);
     }
 

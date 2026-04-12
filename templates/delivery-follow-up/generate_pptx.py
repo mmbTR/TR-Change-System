@@ -259,19 +259,23 @@ def slide_dashboard(prs, data):
         f"{dt}   ·   {resp}   ·   Confidencial" if dt else ""
     )
 
+    andamento_count = len(filter_rows(data.get("tbl-andamento", [])))
+    PURPLE = RGBColor(0x6D, 0x28, 0xD9)
     kpi_defs = [
-        ("kpi-assumidas",  "Entregas Assumidas",  BLUE),
-        ("kpi-realizadas", "Entregas Realizadas",  SEM_GREEN),
-        ("kpi-bloqueadas", "Bloqueadas",           SEM_RED),
-        ("kpi-atrasadas",  "Atrasadas",            SEM_AMBER),
+        ("kpi-assumidas",  "Entregas Assumidas",       BLUE),
+        ("kpi-realizadas", "Entregas Realizadas",       SEM_GREEN),
+        (None,             "Iniciativas em Andamento",  PURPLE, str(andamento_count)),
+        ("kpi-bloqueadas", "Bloqueadas",                SEM_RED),
+        ("kpi-atrasadas",  "Atrasadas",                 SEM_AMBER),
     ]
-    kpi_w = Inches(2.8)
-    gap = Inches(0.25)
-    x0 = Inches(0.7)
+    kpi_w = Inches(2.3)
+    gap = Inches(0.2)
+    x0 = Inches(0.5)
     y_kpi = Inches(1.55)
 
-    for i, (key, label, color) in enumerate(kpi_defs):
-        val = data.get(key, "0")
+    for i, item in enumerate(kpi_defs):
+        key, label, color = item[0], item[1], item[2]
+        val = item[3] if len(item) > 3 else data.get(key, "0")
         add_kpi_box(slide, x0 + i * (kpi_w + gap), y_kpi, kpi_w, val, label, color)
 
     y_prog = Inches(2.95)
@@ -384,29 +388,48 @@ def slide_riscos(prs, data):
 
 
 def slide_roadmap(prs, data):
-    """Slide 4: Roadmap."""
+    """Slide 4: Roadmap — split into Outcomes and Projeto tables."""
     milestones = filter_rows(data.get("tbl-milestones", []))
     if not milestones:
         return
 
+    outcomes = [r for r in milestones if cell_val(r, 0) != "Projeto"]
+    projetos = [r for r in milestones if cell_val(r, 0) == "Projeto"]
+
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_header(slide, "Delivery Follow-up", "4. Roadmap")
 
-    rows = []
-    for r in milestones:
-        rows.append([
-            cell_val(r, 0), cell_val(r, 1), cell_val(r, 2),
-            cell_val(r, 3), format_date(cell_val(r, 4)), status_label(cell_val(r, 5))
-        ])
+    y = Inches(1.45)
+    col_w = [Inches(2.5), Inches(3.0), Inches(1.5), Inches(1.5), Inches(1.8), Inches(2.0)]
 
-    t = build_table(
-        slide, Inches(0.5), Inches(1.55), Inches(12.3),
-        [Inches(2.5), Inches(3.0), Inches(1.5), Inches(1.5), Inches(1.8), Inches(2.0)],
-        ["Iniciativa / Frente", "Resultado esperado", "Baseline", "Valor Atual", "Previsão", "Status"],
-        rows
-    )
-    for ri, r in enumerate(milestones):
-        style_status_cell(t, ri + 1, 5, cell_val(r, 5))
+    if outcomes:
+        add_section_title(slide, Inches(0.5), y, "Outcomes", TR_GREEN_MID)
+        y += Inches(0.35)
+        rows = []
+        for r in outcomes:
+            rows.append([
+                cell_val(r, 1), cell_val(r, 2), cell_val(r, 3),
+                cell_val(r, 4), format_date(cell_val(r, 5)), status_label(cell_val(r, 6))
+            ])
+        t = build_table(slide, Inches(0.5), y, Inches(12.3), col_w,
+                        ["Iniciativa / Frente", "Resultado esperado", "Baseline", "Valor Atual", "Previsão", "Status"], rows)
+        for ri, r in enumerate(outcomes):
+            style_status_cell(t, ri + 1, 5, cell_val(r, 6))
+        y += Inches(0.35 * (len(rows) + 1) + 0.4)
+
+    if projetos:
+        add_section_title(slide, Inches(0.5), y, "Projeto", BLUE)
+        y += Inches(0.35)
+        rows = []
+        for r in projetos:
+            rows.append([
+                cell_val(r, 1), cell_val(r, 2), cell_val(r, 3),
+                cell_val(r, 4), format_date(cell_val(r, 5)), status_label(cell_val(r, 6))
+            ])
+        t = build_table(slide, Inches(0.5), y, Inches(12.3), col_w,
+                        ["Iniciativa / Frente", "Resultado esperado", "Previsto", "Realizado", "Previsão", "Status"], rows)
+        for ri, r in enumerate(projetos):
+            style_status_cell(t, ri + 1, 5, cell_val(r, 6))
 
     add_footer(slide)
 
