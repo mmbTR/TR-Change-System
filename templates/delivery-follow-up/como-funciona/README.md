@@ -10,10 +10,10 @@ Guia completo para Change Agents utilizarem a ferramenta de Delivery Follow-up d
 
 As fontes primárias de informação são:
 
-- **Azure DevOps** — features, user stories, tasks, sprints, boards
+- **Azure DevOps** — demandas, épicos, features, user stories, tasks, sprints, boards, incidentes
 - **ServiceNow** — incidentes, demandas, SLAs
-- **Salesforce** — demandas de clientes, pipeline comercial
-- **SGD** — indicadores e governança
+- **Salesforce** — suporte, demandas de clientes, pipeline comercial
+- **SGD** — suporte e demandas
 
 ### O papel do Change Agent
 
