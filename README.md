@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/img/banner-change-system.png" alt="TR Change | Forge Enabler" width="100%">
+  <img src="assets/img/banner-change-system.png?v=2" alt="TR Change | Forge Enabler" width="100%">
 </p>
 
 # TR Change | Forge Enabler
