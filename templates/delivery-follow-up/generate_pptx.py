@@ -384,26 +384,29 @@ def slide_riscos(prs, data):
 
 
 def slide_roadmap(prs, data):
-    """Slide 4: Roadmap e Milestones."""
+    """Slide 4: Roadmap."""
     milestones = filter_rows(data.get("tbl-milestones", []))
     if not milestones:
         return
 
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header(slide, "Delivery Follow-up", "4. Roadmap e Milestones")
+    add_header(slide, "Delivery Follow-up", "4. Roadmap")
 
     rows = []
     for r in milestones:
-        rows.append([cell_val(r, 0), cell_val(r, 1), cell_val(r, 2), status_label(cell_val(r, 3))])
+        rows.append([
+            cell_val(r, 0), cell_val(r, 1), cell_val(r, 2),
+            cell_val(r, 3), cell_val(r, 4), status_label(cell_val(r, 5))
+        ])
 
     t = build_table(
         slide, Inches(0.5), Inches(1.55), Inches(12.3),
-        [Inches(2.5), Inches(5.8), Inches(2.0), Inches(2.0)],
-        ["Milestone", "Escopo", "Previsão", "Status"],
+        [Inches(2.5), Inches(3.0), Inches(1.5), Inches(1.5), Inches(1.8), Inches(2.0)],
+        ["Iniciativa / Frente", "Resultado esperado", "Baseline", "Valor Atual", "Previsão", "Status"],
         rows
     )
     for ri, r in enumerate(milestones):
-        style_status_cell(t, ri + 1, 3, cell_val(r, 3))
+        style_status_cell(t, ri + 1, 5, cell_val(r, 5))
 
     add_footer(slide)
 

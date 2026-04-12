@@ -50,7 +50,7 @@ Não é necessário instalar nada. Tudo funciona 100% no browser.
 4. **1.1 Consolidado por Frente** — Quebre os números por área de desenvolvimento (ex.: Contábil, Folha, Plataforma). Informe Total de Features, Entregues, Em Andamento e Atrasadas para cada frente. A visualização com percentual e gap é gerada automaticamente no PPTX.
 5. **Principais Entregas do Período** — Detalhe as entregas da sprint atual: concluídas, em andamento e itens em atenção.
 6. **Riscos e Plano de Ação** — Registre riscos ativos com severidade, área afetada, plano de ação, owner e prazo.
-7. **Roadmap e Milestones** — Aponte os marcos estratégicos do período.
+7. **Roadmap** — Registre as iniciativas estratégicas com foco em outcomes: resultado esperado, baseline, valor atual e previsão.
 8. **Enablers** — Iniciativas paralelas que habilitam o delivery.
 9. **Decisões Necessárias** — Itens que requerem decisão ou escalação da liderança.
 
@@ -124,11 +124,26 @@ Esta seção faz referência à **sprint atual** (não ao trimestre). O objetivo
 - Caso a frente possua entregas de valor bem fatiadas e a nível de User Story — ou seja, são concluídas no período de uma única sprint — User Stories podem ser apontadas como entregas relevantes.
 - O critério permanece o mesmo: a User Story deve representar **valor perceptível** para o cliente ou negócio, não apenas um incremento técnico.
 
-### Roadmap e Milestones
+### Roadmap
 
-- Aponte **objetivos estratégicos do trimestre**, preferencialmente com impacto em algum indicador do negócio e/ou produto (satisfação do cliente, adoção, receita, NPS, redução de churn, etc.).
-- Caso não haja clareza sobre milestones vinculados a indicadores, podem ser incluídos **pacotes de funcionalidades** como marcos intermediários.
-- Evite listar tarefas técnicas; foque no "para quê" e não no "como".
+O Roadmap é orientado a **outcomes** (resultados), não a entregas ou tarefas. A pergunta central é: *"Qual resultado de negócio ou produto estamos perseguindo?"*
+
+Cada linha do roadmap conecta uma **iniciativa ou frente** a um **resultado mensurável**:
+
+| Campo | O que preencher |
+|---|---|
+| **Iniciativa / Frente** | A iniciativa estratégica ou frente de trabalho (ex.: "Adoção Cloud", "Redução de Churn", "Automação Fiscal") |
+| **Resultado esperado** | O outcome que se busca atingir, preferencialmente com indicador (ex.: "NPS de 72→80", "Churn de 5%→3%", "100% dos clientes migrados") |
+| **Baseline** | O valor de referência no início do período (o "de onde partimos") |
+| **Valor Atual** | O valor mais recente do indicador (o "onde estamos agora") |
+| **Previsão** | Quando se espera atingir o resultado (mês/trimestre) |
+| **Status** | On Track (🟢), Atenção (🟡), Crítico (🔴) ou Futuro (⬜) |
+
+**Boas práticas:**
+- Foque no **"para quê"**, não no **"como"**. Evite listar entregas técnicas.
+- Se o indicador ainda não tem medição formal, registre a melhor aproximação e sinalize no status.
+- Atualize Baseline apenas quando houver replanejamento. Atualize Valor Atual a cada follow-up.
+- A evolução de Baseline → Valor Atual → Resultado esperado ao longo dos follow-ups mostra a trajetória de impacto do delivery.
 
 ### Enablers
 
