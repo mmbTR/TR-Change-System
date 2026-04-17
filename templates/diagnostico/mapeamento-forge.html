@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapeamento FORGE — TR Change System</title>
+<link rel="stylesheet" href="../../assets/css/change-system.css">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/PptxGenJS@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+  /* ---- Stepper ---- */
+  .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0 24px; }
+  .step { position: relative; padding: 14px 16px 14px 52px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: var(--white); font-size: 0.82rem; color: var(--gray-500); cursor: pointer; transition: all 0.15s; }
+  .step:hover { border-color: var(--tr-green-mid); }
+  .step .n { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; background: var(--gray-200); color: var(--gray-600); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+  .step strong { display: block; color: var(--gray-800); font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+  .step.active { border-color: var(--tr-green-dark); background: var(--tr-green-light); }
+  .step.active .n { background: var(--tr-green-dark); color: var(--white); }
+  .step.done .n { background: var(--sem-green); color: var(--white); }
+  .step.done .n::before { content: '✓'; }
+  .step.done .n-text { display: none; }
+
+  /* ---- Forms ---- */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .field-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--gray-600); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .field-group input, .field-group select, .field-group textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.88rem; background: var(--white); }
+  .field-group input:focus, .field-group select:focus, .field-group textarea:focus { outline: none; border-color: var(--tr-green-mid); box-shadow: 0 0 0 2px rgba(26,92,58,0.12); }
+  .field-group textarea { min-height: 64px; resize: vertical; }
+  .field-hint { font-size: 0.76rem; color: var(--gray-400); margin-top: 3px; font-style: italic; }
+
+  /* ---- Step sections ---- */
+  .step-section { display: none; }
+  .step-section.active { display: block; animation: fadeIn 0.2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---- Duplas table ---- */
+  .duplas-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .duplas-table th { background: var(--gray-50); padding: 10px 8px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--gray-500); font-weight: 600; text-align: left; border-bottom: 2px solid var(--gray-200); }
+  .duplas-table td { padding: 8px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  .duplas-table input, .duplas-table select { width: 100%; padding: 6px 8px; border: 1px solid var(--gray-200); border-radius: 4px; font-size: 0.83rem; font-family: inherit; }
+  .duplas-table .row-num { width: 32px; font-weight: 700; color: var(--gray-400); font-size: 0.8rem; }
+  .duplas-table .remove-btn { background: none; border: none; color: var(--sem-red); cursor: pointer; font-size: 1rem; padding: 4px 8px; border-radius: 4px; }
+  .duplas-table .remove-btn:hover { background: #fee2e2; }
+
+  /* ---- Buttons ---- */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: all 0.15s; text-decoration: none; }
+  .btn-primary { background: var(--tr-green-dark); color: var(--white); }
+  .btn-primary:hover { background: var(--tr-green-mid); }
+  .btn-ghost { background: var(--white); color: var(--gray-700); border-color: var(--gray-300); }
+  .btn-ghost:hover { border-color: var(--tr-green-mid); color: var(--tr-green-dark); }
+  .btn-add { background: var(--tr-green-light); color: var(--tr-green-dark); border-color: var(--tr-green-accent); font-size: 0.8rem; padding: 6px 12px; }
+  .btn-add:hover { background: var(--tr-green-accent); color: var(--white); }
+
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--gray-100); }
+
+  /* ---- Mapping questions (Passo 3) ---- */
+  .q-block { margin: 18px 0; padding: 14px 16px; background: var(--gray-50); border-left: 3px solid var(--tr-green-accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .q-block h4 { font-size: 0.92rem; color: var(--tr-green-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .q-block h4 .tag { background: var(--tr-green-dark); color: var(--white); padding: 2px 8px; border-radius: 12px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.4px; }
+  .q-row { display: grid; grid-template-columns: 1fr 240px 60px; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--gray-100); }
+  .q-row:last-child { border-bottom: none; }
+  .q-row .q-text { font-size: 0.86rem; color: var(--gray-700); line-height: 1.5; }
+  .q-row .q-text small { display: block; color: var(--gray-400); font-size: 0.75rem; margin-top: 2px; }
+  .q-row textarea { width: 100%; min-height: 44px; padding: 6px 8px; border: 1px solid var(--gray-200); border-radius: 4px; font-family: inherit; font-size: 0.82rem; resize: vertical; }
+  .q-row select { width: 100%; padding: 6px; border: 1px solid var(--gray-200); border-radius: 4px; font-size: 0.85rem; text-align: center; }
+
+  /* ---- Blocker checklist ---- */
+  .blocker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin: 10px 0; }
+  .blocker-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 0.85rem; cursor: pointer; }
+  .blocker-item:hover { border-color: var(--tr-green-mid); }
+  .blocker-item input { margin-top: 2px; accent-color: var(--tr-green-dark); }
+  .blocker-item.checked { background: #fef2f2; border-color: var(--sem-red); }
+
+  /* ---- Ondas (Plano de ação) ---- */
+  .ondas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  .onda-card { border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 16px; background: var(--white); }
+  .onda-card h4 { color: var(--tr-green-dark); font-size: 1rem; margin-bottom: 4px; }
+  .onda-card .periodo { font-size: 0.75rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .onda-card textarea { width: 100%; min-height: 100px; padding: 8px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 0.84rem; font-family: inherit; resize: vertical; }
+
+  /* ---- Action plan table ---- */
+  .action-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .action-table th { background: var(--tr-green-dark); color: var(--white); padding: 10px 8px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.4px; text-align: left; }
+  .action-table td { padding: 8px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  .action-table input, .action-table select, .action-table textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--gray-200); border-radius: 4px; font-size: 0.83rem; font-family: inherit; }
+
+  /* ---- Callouts ---- */
+  .callout-forge { background: var(--tr-green-light); border-left: 4px solid var(--tr-green-dark); padding: 14px 18px; border-radius: 6px; margin: 14px 0; font-size: 0.87rem; line-height: 1.65; }
+  .callout-forge strong { color: var(--tr-green-dark); }
+
+  @media print {
+    .no-print, .stepper, .nav-buttons { display: none !important; }
+    .step-section { display: block !important; page-break-inside: avoid; }
+    .step-section + .step-section { margin-top: 24px; border-top: 2px solid var(--gray-300); padding-top: 20px; }
+    body { background: var(--white); }
+    .page { max-width: 100%; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header-bar" style="margin: -32px -40px 24px; border-radius: 0;">
+    <div class="label">TR Change System · FORGE Enabler</div>
+    <h1>Mapeamento FORGE — Ativação da Dupla de Ação</h1>
+    <div class="subtitle">Fluxo de 4 passos para iniciar a Jornada FORGE com o Engineer Manager</div>
+  </div>
+
+  <!-- Callout contexto -->
+  <div class="callout callout-info no-print" style="margin-bottom:16px; font-size:0.85rem; line-height:1.7; border-left:4px solid var(--sem-amber); background:#FEF9E7; padding:14px 18px; border-radius:6px;">
+    <strong>v0 — Proposta para validação.</strong> Este fluxo recorta apenas o <strong>Bloco 1 — Jornada FORGE</strong> do <a href="diagnostico.html">Diagnóstico de Vertical</a> e organiza a conversa inicial entre Change Agent e Engineer Manager em <strong>4 passos</strong>. Uma vez validado, será integrado ao diagnóstico como "Mapeamento FORGE".
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper no-print">
+    <div class="step active" data-step="1" onclick="goToStep(1)"><div class="n"><span class="n-text">1</span></div><strong>Engineer Manager</strong>Seleção do DM/EM</div>
+    <div class="step" data-step="2" onclick="goToStep(2)"><div class="n"><span class="n-text">2</span></div><strong>Duplas de Ação</strong>Dev + QA pioneiros</div>
+    <div class="step" data-step="3" onclick="goToStep(3)"><div class="n"><span class="n-text">3</span></div><strong>Mapeamento</strong>Contexto atual FORGE</div>
+    <div class="step" data-step="4" onclick="goToStep(4)"><div class="n"><span class="n-text">4</span></div><strong>Plano de Ação</strong>Próximas ondas</div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PASSO 1 — Engineer Manager -->
+  <!-- ======================================================== -->
+  <div class="step-section active" id="section-1">
+    <div class="section-card" style="border-left:4px solid var(--tr-green-dark);">
+      <h2>Passo 1 · Seleção do Engineer Manager</h2>
+      <p style="color:var(--gray-500); font-size:0.85rem; margin-bottom:16px;">
+        O FORGE começa com a redefinição do papel do gestor: <strong>deixa de ser coordenador de tarefas e passa a ser orquestrador de um sistema inteligente de entrega</strong>. Identifique o DM/EM que liderará a primeira dupla de ação.
+      </p>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label>Nome do Engineer Manager</label>
+          <input type="text" id="em-nome" placeholder="Ex.: João Silva">
+        </div>
+        <div class="field-group">
+          <label>E-mail</label>
+          <input type="email" id="em-email" placeholder="joao.silva@thomsonreuters.com">
+        </div>
+        <div class="field-group">
+          <label>Segmento / Business Unit</label>
+          <input type="text" id="em-bu" placeholder="Ex.: Contábil · Onvio · Fiscal">
+        </div>
+        <div class="field-group">
+          <label>Produto / Vertical</label>
+          <input type="text" id="em-produto" placeholder="Ex.: Onvio Contábil">
+        </div>
+        <div class="field-group">
+          <label>Squad / Célula</label>
+          <input type="text" id="em-squad" placeholder="Ex.: Squad Cockpit">
+        </div>
+        <div class="field-group">
+          <label>Papel anterior</label>
+          <select id="em-papel-anterior">
+            <option value="">—</option>
+            <option>Delivery Manager</option>
+            <option>Tech Lead</option>
+            <option>Gerente de Desenvolvimento</option>
+            <option>Arquiteto de Software</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Tempo no papel atual</label>
+          <select id="em-tempo-papel">
+            <option value="">—</option>
+            <option>&lt; 3 meses</option>
+            <option>3 a 6 meses</option>
+            <option>6 a 12 meses</option>
+            <option>1 a 2 anos</option>
+            <option>&gt; 2 anos</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Change Agent responsável</label>
+          <input type="text" id="em-change-agent" placeholder="Nome">
+        </div>
+        <div class="field-group">
+          <label>Data do mapeamento</label>
+          <input type="date" id="em-data">
+        </div>
+        <div class="field-group">
+          <label>Sprint-alvo para o experimento</label>
+          <input type="text" id="em-sprint" placeholder="Ex.: Sprint 9 (28/abr → 11/mai)">
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:14px;">
+        <label>Familiaridade prévia com FORGE / modelo agêntico</label>
+        <textarea id="em-familiaridade" placeholder="O EM já participou de rituais FORGE? Leu o Roteiro? Tem experiência prévia com agentes de IA no ciclo de desenvolvimento?"></textarea>
+      </div>
+
+      <div class="field-group" style="margin-top:10px;">
+        <label>Principal expectativa / dor a ser endereçada pelo FORGE</label>
+        <textarea id="em-expectativa" placeholder="O que o EM espera como ganho concreto ao adotar o modelo? (Ex.: reduzir cycle time em 30%, endereçar backlog de bugs, acelerar release de feature X...)"></textarea>
+      </div>
+
+      <div class="nav-buttons">
+        <div></div>
+        <button class="btn btn-primary" onclick="goToStep(2)">Próximo: Duplas de Ação →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PASSO 2 — Duplas de Ação -->
+  <!-- ======================================================== -->
+  <div class="step-section" id="section-2">
+    <div class="section-card" style="border-left:4px solid var(--tr-green-dark);">
+      <h2>Passo 2 · Identificação das Duplas de Ação</h2>
+      <p style="color:var(--gray-500); font-size:0.85rem; margin-bottom:12px;">
+        <strong>Seleção de Elite:</strong> designar Desenvolvedor + Analista de QA que operarão como primeira dupla FORGE. Na expansão horizontal, as células passam a ter <strong>2 Devs + 1 QA</strong> (Fase 2 do Roteiro).
+      </p>
+
+      <div class="callout-forge">
+        <strong>Referência FORGE — Roteiro de Evolução</strong><br>
+        <strong>Fase Inicial:</strong> 1 dupla, 1 demanda · assertividade 50–80%<br>
+        <strong>Expansão 1:</strong> Dupla 1 com 2 demandas + Dupla 2 com 1 demanda · 60–80%<br>
+        <strong>Expansão 2:</strong> Dupla 1 com 3 demandas + Dupla 2 com 2 + Célula 3 com 1 · <strong>80% constante</strong>
+      </div>
+
+      <table class="duplas-table" id="duplas-table">
+        <thead>
+          <tr>
+            <th class="row-num">#</th>
+            <th>Tipo</th>
+            <th>Desenvolvedor(es)</th>
+            <th>QA</th>
+            <th>Demanda-alvo (ID/Título)</th>
+            <th>Dedicação</th>
+            <th>Range assertividade</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="duplas-body">
+          <tr>
+            <td class="row-num">1</td>
+            <td>
+              <select>
+                <option>Dupla (1 Dev + 1 QA)</option>
+                <option>Célula (2 Devs + 1 QA)</option>
+              </select>
+            </td>
+            <td><input type="text" placeholder="Nome(s) do(s) Dev"></td>
+            <td><input type="text" placeholder="Nome do QA"></td>
+            <td><input type="text" placeholder="Ex.: US-12345 — Cadastro de cliente"></td>
+            <td>
+              <select>
+                <option>1 demanda/sprint</option>
+                <option>2 demandas/sprint</option>
+                <option>3 demandas/sprint</option>
+              </select>
+            </td>
+            <td>
+              <select>
+                <option>50–80% (pioneira)</option>
+                <option>60–80% (expansão 1)</option>
+                <option>80% constante</option>
+              </select>
+            </td>
+            <td><button class="remove-btn" onclick="removeDupla(this)" title="Remover">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <button class="btn btn-add no-print" style="margin-top:10px;" onclick="addDupla()">+ Adicionar dupla / célula</button>
+
+      <h3 style="margin-top:24px;">Perfis de Apoio (opcional — Fases 2 em diante)</h3>
+      <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:8px;">
+        Apesar da dupla de ação ser Dev + QA, o ecossistema FORGE prevê integração com outros papéis agênticos. Identifique-os se já existem disponíveis no segmento.
+      </p>
+      <div class="grid-4">
+        <div class="field-group">
+          <label>DBA (futuro DBA Agêntico)</label>
+          <input type="text" placeholder="Nome ou &quot;Não alocado&quot;">
+        </div>
+        <div class="field-group">
+          <label>DevOps (futuro DevSecOps)</label>
+          <input type="text" placeholder="Nome ou &quot;Não alocado&quot;">
+        </div>
+        <div class="field-group">
+          <label>SRE / Observabilidade</label>
+          <input type="text" placeholder="Nome ou &quot;Não alocado&quot;">
+        </div>
+        <div class="field-group">
+          <label>Product Owner parceiro</label>
+          <input type="text" placeholder="Nome do PO">
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:14px;">
+        <label>Critério de aceite — rodadas máximas de interação com IA</label>
+        <textarea placeholder="Definição acordada com a dupla: quantas rodadas (máx. 3-4) até a demanda retornar para refinamento. Ex.: 'Se em 4 rodadas assertividade &lt; 50%, retorna ao PO.'"></textarea>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goToStep(1)">← Voltar</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">Próximo: Mapeamento →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PASSO 3 — Mapeamento do Contexto Atual -->
+  <!-- ======================================================== -->
+  <div class="step-section" id="section-3">
+    <div class="section-card" style="border-left:4px solid var(--tr-green-dark);">
+      <h2>Passo 3 · Mapeamento do Contexto Atual</h2>
+      <p style="color:var(--gray-500); font-size:0.85rem; margin-bottom:12px;">
+        Entrevista orientada pelo <strong>Roteiro FORGE</strong>. Para cada item, registre a situação atual e atribua um status (🟢 ok · 🟡 atenção · 🔴 crítico · ⬜ n/a).
+      </p>
+
+      <!-- 3.1 Fase FORGE -->
+      <div class="q-block">
+        <h4><span class="tag">3.1</span> Fase FORGE Atual e Plano Direcional</h4>
+        <div class="q-row">
+          <div class="q-text">Em qual fase FORGE o segmento está predominantemente?
+            <small>1 — Fundação/Dupla de Ação · 2 — Escalabilidade · 3 — Guardrails · 4 — Maestria Operacional</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">O EM apresentou um <strong>plano direcional de 3 meses</strong>?
+            <small>Onda 1: Estabilização · Onda 2: Escala horizontal · Onda 3: 4 Signals + SRE + 80% assertividade</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">O benchmark de aceleração está sendo medido?
+            <small>Dupla 1 levou X horas → Dupla 2 deve levar X/2</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+      </div>
+
+      <!-- 3.2 Blockers de Dia 1 -->
+      <div class="q-block">
+        <h4><span class="tag">3.2</span> Blockers Críticos de Dia 1 (o que trava o fluxo de deploy?)</h4>
+        <p style="font-size:0.82rem; color:var(--gray-500); margin-bottom:8px;">Marque os impedimentos sistêmicos presentes hoje. Cada item marcado será transformado em ação na Onda 1.</p>
+        <div class="blocker-grid">
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Falta de CI/CD ou pipelines lentos</span></label>
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Ausência de estratégia de rollback</span></label>
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Processos de aprovação que travam o fluxo</span></label>
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Arquitetura monolítica sem deploy incremental</span></label>
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Gaps nos quality gates existentes</span></label>
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Ausência de ambientes de staging/homologação</span></label>
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Feature flags / Progressive delivery ausentes</span></label>
+          <label class="blocker-item"><input type="checkbox" onchange="toggleBlocker(this)"> <span>Baixa cobertura de testes automatizados (&lt; 80%)</span></label>
+        </div>
+        <div class="field-group" style="margin-top:10px;">
+          <label>Outros blockers específicos</label>
+          <textarea placeholder="Descreva blockers adicionais identificados junto ao EM..."></textarea>
+        </div>
+      </div>
+
+      <!-- 3.3 DoR/DoD -->
+      <div class="q-block">
+        <h4><span class="tag">3.3</span> Preparação da Demanda (DoR / DoD)</h4>
+        <div class="q-row">
+          <div class="q-text"><strong>DoR (Definition of Ready)</strong> está completa?
+            <small>Requisitos testáveis · critérios de aceite mensuráveis · arquitetura aprovada · dependências mapeadas</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text"><strong>DoD (Definition of Done)</strong> validada?
+            <small>Testes unitários ≥ 80% · integração · performance · checklist de segurança</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+      </div>
+
+      <!-- 3.4 Ciclo de IA & Assertividade -->
+      <div class="q-block">
+        <h4><span class="tag">3.4</span> Ciclo de IA e Assertividade dos Agentes</h4>
+        <div class="q-row">
+          <div class="q-text">Range atual de assertividade dos agentes de IA?
+            <small>Meta FORGE: 50–80% (início) → 80% constante</small>
+          </div>
+          <div><textarea placeholder="% observado hoje..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">% estimado do PDLC realizado com apoio de IA vs. humano?</div>
+          <div><textarea placeholder="Ex.: 30% IA / 70% humano..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">Documentação dos agentes é simples para perfil não-técnico operar?
+            <small>Benchmark de Simplicidade FORGE — se não é simples, não escala</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">Tempo ganho com IA está sendo <strong>reinvestido na expansão</strong> do modelo ou apenas absorvido pela demanda corrente?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+      </div>
+
+      <!-- 3.5 Quality & Release Gates -->
+      <div class="q-block">
+        <h4><span class="tag">3.5</span> Quality Gates e Release Gates</h4>
+        <div class="q-row">
+          <div class="q-text">Quality Gates existentes?
+            <small>Pre-Commit (lint, unit) · PR (cobertura ≥80%, SAST/DAST, code review) · RC (E2E, performance, SLA staging)</small>
+          </div>
+          <div><textarea placeholder="Quais já existem? Quais faltam?"></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">Release Gates automatizados?
+            <small>Performance · Error Rate · Security · Stability</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">Estratégia de Progressive Delivery?
+            <small>Blue/Green · Canary · Feature Flags</small>
+          </div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+      </div>
+
+      <!-- 3.6 SRE e Observabilidade -->
+      <div class="q-block">
+        <h4><span class="tag">3.6</span> SRE, 4 Signals e Observabilidade</h4>
+        <div class="q-row">
+          <div class="q-text">Os <strong>4 Signals + Database</strong> são monitorados?
+            <small>Latência (P95) · Tráfego · Errors (&lt;0,1%) · Saturação (&lt;80%) · Query performance &lt;100ms</small>
+          </div>
+          <div><textarea placeholder="Quais estão instrumentados?"></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">Existem <strong>SLOs e Error Budget</strong> definidos e usados como linguagem comum do time?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">Segurança no PR (Snyk, SAST, SCA) é obrigatória e automatizada?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+      </div>
+
+      <!-- 3.7 Maturidade dos Papéis Agênticos -->
+      <div class="q-block">
+        <h4><span class="tag">3.7</span> Maturidade dos Papéis Agênticos</h4>
+        <div class="q-row">
+          <div class="q-text"><strong>Desenvolvedor → Eng. Software Agêntico</strong>: opera com time virtual? TDD como prática? Foco em arquitetura e validação?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text"><strong>QA → QA Agêntico</strong>: arcabouço de testes com agentes? Cobre funcional, técnico, segurança e performance?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text"><strong>DBA → DBA Agêntico</strong> (se aplicável): atua com agentes? Monitoramento proativo de saúde dos dados?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text"><strong>DevOps → DevSecOps Agêntico</strong> (se aplicável): segurança no pipeline? Gestão automatizada de secrets?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text"><strong>EM → Orquestrador de sistemas</strong>: combina ritmo humano + capacidade de IA? Dá feedback preciso aos agentes?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+      </div>
+
+      <!-- 3.8 Governança e Aprendizado -->
+      <div class="q-block">
+        <h4><span class="tag">3.8</span> Governança e Aprendizado Contínuo</h4>
+        <div class="q-row">
+          <div class="q-text"><strong>Blameless postmortems</strong> são praticados? Aprendizados retroalimentam agentes e processos?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">Lições aprendidas são documentadas após cada rodada com IA? Há repositório/playbook acessível ao time?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+        <div class="q-row">
+          <div class="q-text">O EM negocia tempo com Produto para sustentar a transformação (ganho de escala)?</div>
+          <div><textarea placeholder="Resposta..."></textarea></div>
+          <div><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goToStep(2)">← Voltar</button>
+        <button class="btn btn-primary" onclick="goToStep(4)">Próximo: Plano de Ação →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PASSO 4 — Plano de Ação -->
+  <!-- ======================================================== -->
+  <div class="step-section" id="section-4">
+    <div class="section-card" style="border-left:4px solid var(--tr-green-dark);">
+      <h2>Passo 4 · Plano de Ação — Próximas Ondas</h2>
+      <p style="color:var(--gray-500); font-size:0.85rem; margin-bottom:16px;">
+        Organize os compromissos em três ondas de 30 dias cada, seguindo o modelo FORGE. Cada onda tem objetivo claro, responsável e critério de saída.
+      </p>
+
+      <div class="ondas">
+        <div class="onda-card" style="border-top:4px solid var(--tr-green-accent);">
+          <h4>Onda 1 · Estabilização</h4>
+          <div class="periodo">Primeiros 30 dias</div>
+          <p style="font-size:0.78rem; color:var(--gray-500); margin-bottom:8px;">Calibrar Dupla 1 no range 50–80% de assertividade e eliminar blockers de Dia 1.</p>
+          <textarea placeholder="Objetivos concretos · Blockers que serão removidos · Critério de saída (ex.: 1ª demanda concluída com &gt;70% assertividade em &lt;4 rodadas)..."></textarea>
+        </div>
+        <div class="onda-card" style="border-top:4px solid var(--tr-green-mid);">
+          <h4>Onda 2 · Escala</h4>
+          <div class="periodo">Dias 31–60</div>
+          <p style="font-size:0.78rem; color:var(--gray-500); margin-bottom:8px;">Escala horizontal (Dupla 2) e vertical (Dupla 1 com 2 demandas).</p>
+          <textarea placeholder="Objetivos · Documentação simplificada pronta · 2ª dupla formada · Benchmark de aceleração medido..."></textarea>
+        </div>
+        <div class="onda-card" style="border-top:4px solid var(--tr-green-dark);">
+          <h4>Onda 3 · Consolidação</h4>
+          <div class="periodo">Dias 61–90</div>
+          <p style="font-size:0.78rem; color:var(--gray-500); margin-bottom:8px;">Implementação dos 4 Signals, automação de segurança no PR e 80% constante.</p>
+          <textarea placeholder="Objetivos · 4 Signals + Database instrumentados · Snyk/SAST 100% nos PRs · Assertividade 80% constante..."></textarea>
+        </div>
+      </div>
+
+      <h3 style="margin-top:24px;">Compromissos Operacionais</h3>
+      <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:10px;">
+        Ações específicas com responsável, prazo e ajuda necessária. Este quadro alimentará o <a href="../plano-de-acao/plano-de-acao.html">Plano de Ação</a> oficial do Change Agent.
+      </p>
+
+      <table class="action-table">
+        <thead>
+          <tr>
+            <th style="width:32px;">#</th>
+            <th style="width:22%;">O quê</th>
+            <th style="width:16%;">Por quê (impacto)</th>
+            <th style="width:14%;">Quem</th>
+            <th style="width:11%;">Quando</th>
+            <th style="width:12%;">Ajuda necessária</th>
+            <th style="width:9%;">Onda</th>
+            <th style="width:60px;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="action-body">
+          <tr>
+            <td class="row-num">1</td>
+            <td><input type="text" placeholder="Ex.: Selecionar 1ª demanda FORGE"></td>
+            <td><input type="text" placeholder="Impacto..."></td>
+            <td><input type="text" placeholder="EM + PO"></td>
+            <td><input type="text" placeholder="Semana 1"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><select><option>1</option><option>2</option><option>3</option></select></td>
+            <td><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td>
+          </tr>
+          <tr>
+            <td class="row-num">2</td>
+            <td><input type="text" placeholder="Ex.: Configurar agentes de IA especializados"></td>
+            <td><input type="text" placeholder="Impacto..."></td>
+            <td><input type="text" placeholder="Dev + QA"></td>
+            <td><input type="text" placeholder="Semana 1-2"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><select><option>1</option><option>2</option><option>3</option></select></td>
+            <td><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td>
+          </tr>
+          <tr>
+            <td class="row-num">3</td>
+            <td><input type="text" placeholder="Ex.: Endereçar blocker de CI/CD"></td>
+            <td><input type="text" placeholder="Impacto..."></td>
+            <td><input type="text" placeholder="DevOps + EM"></td>
+            <td><input type="text" placeholder="Semana 2-3"></td>
+            <td><input type="text" placeholder="Plataforma"></td>
+            <td><select><option>1</option><option>2</option><option>3</option></select></td>
+            <td><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn btn-add no-print" style="margin-top:10px;" onclick="addAction()">+ Adicionar ação</button>
+
+      <h3 style="margin-top:24px;">Indicadores de Sucesso (Quadro Resumo)</h3>
+      <table class="action-table" id="indicadores-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">Item de Controle</th>
+            <th style="width:18%;">Métrica Alvo</th>
+            <th style="width:14%;">Baseline hoje</th>
+            <th style="width:14%;">Meta 30d</th>
+            <th style="width:14%;">Meta 60d</th>
+            <th style="width:14%;">Meta 90d</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Assertividade IA</strong></td>
+            <td>Range 50–80% → 80%</td>
+            <td><input type="text" placeholder="%"></td>
+            <td><input type="text" placeholder="50-60%"></td>
+            <td><input type="text" placeholder="60-80%"></td>
+            <td><input type="text" placeholder="80% const."></td>
+          </tr>
+          <tr>
+            <td><strong>Resiliência (SRE)</strong></td>
+            <td>4 Signals + Database</td>
+            <td><input type="text" placeholder="0/5"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><input type="text" placeholder="3/5"></td>
+            <td><input type="text" placeholder="5/5"></td>
+          </tr>
+          <tr>
+            <td><strong>Saúde do Backlog</strong></td>
+            <td>Redução de Aging / Erros</td>
+            <td><input type="text" placeholder="—"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><input type="text" placeholder="—"></td>
+          </tr>
+          <tr>
+            <td><strong>Guardrails de Segurança</strong></td>
+            <td>% PRs inspecionados (Snyk/SAST)</td>
+            <td><input type="text" placeholder="%"></td>
+            <td><input type="text" placeholder="%"></td>
+            <td><input type="text" placeholder="%"></td>
+            <td><input type="text" placeholder="100%"></td>
+          </tr>
+          <tr>
+            <td><strong>Benchmark de Aceleração</strong></td>
+            <td>Dupla 2 leva metade do tempo da Dupla 1</td>
+            <td><input type="text" placeholder="—"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><input type="text" placeholder="½"></td>
+            <td><input type="text" placeholder="mantido"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:24px;">Ritual de Acompanhamento</h3>
+      <div class="grid-3">
+        <div class="field-group">
+          <label>Cadência de check-in EM ↔ Change Agent</label>
+          <select id="ritual-cadencia">
+            <option>Semanal (recomendado)</option>
+            <option>Quinzenal</option>
+            <option>Mensal</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Próxima reunião</label>
+          <input type="date" id="ritual-data">
+        </div>
+        <div class="field-group">
+          <label>Canal/Formato</label>
+          <input type="text" id="ritual-canal" placeholder="Ex.: Teams · 30 min · sexta 10h">
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:14px;">
+        <label>Próximo marco visível (o que contaremos como a 1ª vitória FORGE deste EM?)</label>
+        <textarea id="proximo-marco" placeholder="Ex.: 1ª demanda concluída via agentes com assertividade &gt;70%, validada em PR com Snyk, com deploy em staging — até 15/mai/2026."></textarea>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goToStep(3)">← Voltar</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" onclick="window.print()">Imprimir / PDF</button>
+          <button class="btn btn-ghost" onclick="exportJSON()">Salvar JSON</button>
+          <button class="btn btn-primary" onclick="gerarPPTX()">Exportar PPTX (1 slide)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Thomson Reuters · TR Change System · FORGE Enabler · Mapeamento Forge · Confidencial
+  </div>
+
+</div>
+
+<script>
+  // ---- Stepper navigation ----
+  function goToStep(n) {
+    document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + n).classList.add('active');
+    document.querySelectorAll('.step').forEach((s, i) => {
+      s.classList.remove('active', 'done');
+      if (i + 1 < n) s.classList.add('done');
+      if (i + 1 === n) s.classList.add('active');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---- Duplas dinâmicas ----
+  function addDupla() {
+    const body = document.getElementById('duplas-body');
+    const n = body.rows.length + 1;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="row-num">${n}</td>
+      <td><select><option>Dupla (1 Dev + 1 QA)</option><option>Célula (2 Devs + 1 QA)</option></select></td>
+      <td><input type="text" placeholder="Nome(s) do(s) Dev"></td>
+      <td><input type="text" placeholder="Nome do QA"></td>
+      <td><input type="text" placeholder="Ex.: US-00000 — ..."></td>
+      <td><select><option>1 demanda/sprint</option><option>2 demandas/sprint</option><option>3 demandas/sprint</option></select></td>
+      <td><select><option>50–80% (pioneira)</option><option>60–80% (expansão 1)</option><option>80% constante</option></select></td>
+      <td><button class="remove-btn" onclick="removeDupla(this)" title="Remover">×</button></td>`;
+    body.appendChild(tr);
+  }
+  function removeDupla(btn) {
+    const row = btn.closest('tr');
+    if (document.getElementById('duplas-body').rows.length > 1) {
+      row.remove();
+      renumber('duplas-body');
+    }
+  }
+
+  // ---- Ações dinâmicas ----
+  function addAction() {
+    const body = document.getElementById('action-body');
+    const n = body.rows.length + 1;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="row-num">${n}</td>
+      <td><input type="text" placeholder="Descrição da ação..."></td>
+      <td><input type="text" placeholder="Impacto..."></td>
+      <td><input type="text" placeholder="Responsável"></td>
+      <td><input type="text" placeholder="Prazo"></td>
+      <td><input type="text" placeholder="—"></td>
+      <td><select><option>1</option><option>2</option><option>3</option></select></td>
+      <td><select><option>⬜</option><option>🟢</option><option>🟡</option><option>🔴</option></select></td>`;
+    body.appendChild(tr);
+  }
+
+  function renumber(bodyId) {
+    const rows = document.getElementById(bodyId).rows;
+    for (let i = 0; i < rows.length; i++) rows[i].cells[0].textContent = i + 1;
+  }
+
+  // ---- Blocker highlight ----
+  function toggleBlocker(cb) {
+    cb.closest('.blocker-item').classList.toggle('checked', cb.checked);
+  }
+
+  // ════════════════════════════════════════════════════════════
+  //  EXPORT PPTX (1 slide executivo) — padrão TR Change System
+  // ════════════════════════════════════════════════════════════
+
+  // Paleta consistente com assets/css/change-system.css
+  var TR  = { dark: '133C2C', mid: '1A5C3A', light: 'E8F0EB', accent: '2D7A4F' };
+  var SEM = { green: '22C55E', amber: 'F59E0B', red: 'EF4444' };
+  var GR  = { '50': 'F9FAFB', '100': 'F3F4F6', '200': 'E5E7EB', '300': 'D1D5DB', '400': '9CA3AF', '500': '6B7280', '700': '374151', '900': '111827' };
+  var WAVE_COLORS = [TR.accent, TR.mid, TR.dark];
+
+  // ---- Helpers de leitura do DOM ----
+  function v(id) { var el = document.getElementById(id); return el ? (el.value || '').trim() : ''; }
+
+  function fmtDate(val) {
+    if (!val) return '';
+    try { return new Date(val + 'T00:00:00').toLocaleDateString('pt-BR'); } catch(e) { return val; }
+  }
+
+  function slugify(s) {
+    return (s || 'mapeamento').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mapeamento';
+  }
+
+  // Semáforo: converte símbolo → código RAG
+  function statusFromSymbol(sym) {
+    if (!sym) return 'none';
+    if (sym.indexOf('🟢') !== -1) return 'green';
+    if (sym.indexOf('🟡') !== -1) return 'amber';
+    if (sym.indexOf('🔴') !== -1) return 'red';
+    return 'none';
+  }
+
+  // Agrega uma lista de status em um único RAG (pior vence)
+  function aggregateRAG(statuses) {
+    if (statuses.indexOf('red') !== -1) return 'red';
+    if (statuses.indexOf('amber') !== -1) return 'amber';
+    if (statuses.indexOf('green') !== -1) return 'green';
+    return 'none';
+  }
+
+  function ragColor(rag) {
+    return rag === 'red' ? SEM.red : rag === 'amber' ? SEM.amber : rag === 'green' ? SEM.green : GR['300'];
+  }
+
+  // Lê duplas da tabela do Passo 2
+  function readDuplas() {
+    var rows = document.querySelectorAll('#duplas-body tr');
+    var out = [];
+    rows.forEach(function(tr) {
+      var tds = tr.querySelectorAll('td');
+      if (tds.length < 7) return;
+      var tipo = tds[1].querySelector('select'); tipo = tipo ? tipo.value : '';
+      var dev  = tds[2].querySelector('input');  dev  = dev  ? dev.value.trim()  : '';
+      var qa   = tds[3].querySelector('input');  qa   = qa   ? qa.value.trim()   : '';
+      var dem  = tds[4].querySelector('input');  dem  = dem  ? dem.value.trim()  : '';
+      var ded  = tds[5].querySelector('select'); ded  = ded  ? ded.value : '';
+      var ass  = tds[6].querySelector('select'); ass  = ass  ? ass.value : '';
+      if (dev || qa || dem) out.push({ tipo: tipo, dev: dev, qa: qa, dem: dem, ded: ded, ass: ass });
+    });
+    return out;
+  }
+
+  // Lê o diagnóstico do Passo 3 agrupado por q-block
+  function readDiagnostico() {
+    var blocks = document.querySelectorAll('#section-3 .q-block');
+    var out = [];
+    blocks.forEach(function(bk) {
+      var h4 = bk.querySelector('h4');
+      if (!h4) return;
+      var tagEl = h4.querySelector('.tag');
+      var tag = tagEl ? tagEl.textContent.trim() : '';
+      var title = h4.textContent.replace(tag, '').trim();
+
+      var statuses = [];
+      bk.querySelectorAll('.q-row select').forEach(function(sel) {
+        statuses.push(statusFromSymbol(sel.value));
+      });
+      out.push({ tag: tag, title: title, rag: aggregateRAG(statuses), count: statuses.length });
+    });
+    return out;
+  }
+
+  // Lê blockers marcados
+  function readBlockers() {
+    var out = [];
+    document.querySelectorAll('#section-3 .blocker-item input:checked').forEach(function(cb) {
+      var span = cb.parentElement.querySelector('span');
+      if (span) out.push(span.textContent.trim());
+    });
+    return out;
+  }
+
+  // Lê as 3 ondas do Passo 4
+  function readOndas() {
+    var cards = document.querySelectorAll('#section-4 .onda-card');
+    var names = ['Onda 1 — Estabilizacao', 'Onda 2 — Escala', 'Onda 3 — Consolidacao'];
+    var periodos = ['Primeiros 30 dias', 'Dias 31-60', 'Dias 61-90'];
+    var out = [];
+    cards.forEach(function(c, i) {
+      var ta = c.querySelector('textarea');
+      out.push({
+        nome: names[i] || ('Onda ' + (i + 1)),
+        periodo: periodos[i] || '',
+        texto: ta ? ta.value.trim() : ''
+      });
+    });
+    return out;
+  }
+
+  // Lê indicadores de sucesso
+  function readIndicadores() {
+    var rows = document.querySelectorAll('#indicadores-table tbody tr');
+    var out = [];
+    rows.forEach(function(tr) {
+      var tds = tr.querySelectorAll('td');
+      if (tds.length < 6) return;
+      var nome = tds[0].textContent.trim();
+      var alvo = tds[1].textContent.trim();
+      var inputs = tr.querySelectorAll('input');
+      out.push({
+        nome: nome,
+        alvo: alvo,
+        hoje: inputs[0] ? inputs[0].value.trim() : '',
+        m30:  inputs[1] ? inputs[1].value.trim() : '',
+        m60:  inputs[2] ? inputs[2].value.trim() : '',
+        m90:  inputs[3] ? inputs[3].value.trim() : ''
+      });
+    });
+    return out;
+  }
+
+  // ---- Helpers de slide (padrão TR) ----
+  function addHeader(slide, label, title, subtitle) {
+    slide.addShape('rect', { x: 0, y: 0, w: '100%', h: 1.05, fill: { color: TR.dark } });
+    var parts = [
+      { text: label.toUpperCase() + '\n', options: { fontSize: 8, bold: true, color: 'FFFFFF', charSpacing: 2 } },
+      { text: title, options: { fontSize: 20, bold: true, color: 'FFFFFF' } }
+    ];
+    if (subtitle) parts.push({ text: '\n' + subtitle, options: { fontSize: 9.5, color: 'FFFFFF' } });
+    slide.addText(parts, { x: 0.4, y: 0.12, w: 9.5, h: 0.9, valign: 'top' });
+  }
+
+  function addFooter(slide) {
+    slide.addText('Thomson Reuters \u00B7 TR Change System \u00B7 FORGE Enabler \u00B7 Confidencial', {
+      x: 0, y: 7.18, w: '100%', h: 0.25, align: 'center', fontSize: 7, color: GR['500']
+    });
+  }
+
+  function sectionLabel(slide, x, y, w, text, color) {
+    slide.addText(text.toUpperCase(), {
+      x: x, y: y, w: w, h: 0.22,
+      fontSize: 7.5, bold: true, color: color || TR.mid, charSpacing: 3
+    });
+  }
+
+  function card(slide, x, y, w, h, accent) {
+    slide.addShape('rect', {
+      x: x, y: y, w: w, h: h,
+      fill: { color: 'FFFFFF' }, line: { color: GR['200'], pt: 0.75 }, rectRadius: 0.04
+    });
+    if (accent) slide.addShape('rect', { x: x, y: y, w: w, h: 0.05, fill: { color: accent } });
+  }
+
+  function pill(slide, x, y, w, h, color, text, textColor) {
+    slide.addShape('roundRect', {
+      x: x, y: y, w: w, h: h, rectRadius: h / 2,
+      fill: { color: color }, line: { color: color, pt: 0 }
+    });
+    slide.addText(text, {
+      x: x, y: y, w: w, h: h,
+      align: 'center', valign: 'middle',
+      fontSize: 7.5, bold: true, color: textColor || 'FFFFFF'
+    });
+  }
+
+  // ════════════════════════════════════════════════════════════
+  //  GERAR — 1 slide executivo
+  // ════════════════════════════════════════════════════════════
+  window.gerarPPTX = function() {
+    // ---- Coleta de dados ----
+    var em = {
+      nome: v('em-nome'),
+      email: v('em-email'),
+      bu: v('em-bu'),
+      produto: v('em-produto'),
+      squad: v('em-squad'),
+      papelAnterior: v('em-papel-anterior'),
+      changeAgent: v('em-change-agent'),
+      data: v('em-data'),
+      sprint: v('em-sprint'),
+      expectativa: v('em-expectativa')
+    };
+    var duplas     = readDuplas();
+    var blocos     = readDiagnostico();
+    var blockers   = readBlockers();
+    var ondas      = readOndas();
+    var indicadores = readIndicadores();
+    var proxMarco  = v('proximo-marco');
+    var ritualCad  = v('ritual-cadencia');
+    var ritualData = v('ritual-data');
+
+    // ---- RAG global do mapeamento ----
+    var ragGlobal = aggregateRAG(blocos.map(function(b) { return b.rag; }));
+    var ragLabel = ragGlobal === 'red' ? 'ATENÇÃO' : ragGlobal === 'amber' ? 'EM PREPARAÇÃO' : ragGlobal === 'green' ? 'PRONTO' : 'A MAPEAR';
+
+    // ---- Construção do PPTX ----
+    var pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE'; // 13.333 x 7.5
+    pptx.title = 'Mapeamento FORGE — ' + (em.produto || em.nome || 'Sem titulo');
+
+    var slide = pptx.addSlide();
+
+    // Header
+    var titulo = 'Mapeamento FORGE' + (em.produto ? ' \u2014 ' + em.produto : '');
+    var subtitleParts = [];
+    if (em.nome) subtitleParts.push(em.nome + (em.papelAnterior ? ' (' + em.papelAnterior + ' \u2192 EM)' : ''));
+    if (em.squad) subtitleParts.push(em.squad);
+    if (em.sprint) subtitleParts.push('Sprint-alvo: ' + em.sprint);
+    if (em.data) subtitleParts.push(fmtDate(em.data));
+    addHeader(slide, 'TR Change System \u00B7 FORGE Enabler', titulo, subtitleParts.join(' \u00B7 '));
+
+    // Status pill top-right (RAG global)
+    pill(slide, 11.2, 0.3, 1.8, 0.42, ragColor(ragGlobal), ragLabel, 'FFFFFF');
+
+    // ---- Meta row (chips) ----
+    var metaY = 1.2;
+    var chips = [];
+    if (em.bu)      chips.push({ label: 'BU',       val: em.bu });
+    if (em.produto) chips.push({ label: 'PRODUTO',  val: em.produto });
+    if (em.squad)   chips.push({ label: 'SQUAD',    val: em.squad });
+    if (em.changeAgent) chips.push({ label: 'CHANGE AGENT', val: em.changeAgent });
+    if (em.expectativa) chips.push({ label: 'DOR/EXPECTATIVA', val: em.expectativa.substring(0, 70) + (em.expectativa.length > 70 ? '...' : '') });
+
+    var chipX = 0.4;
+    var chipMaxX = 12.9;
+    chips.forEach(function(c) {
+      var w = Math.min(3.4, Math.max(1.6, c.val.length * 0.075 + 0.9));
+      if (chipX + w > chipMaxX) return;
+      slide.addShape('roundRect', {
+        x: chipX, y: metaY, w: w, h: 0.4, rectRadius: 0.08,
+        fill: { color: TR.light }, line: { color: TR.mid, pt: 0.5 }
+      });
+      slide.addText([
+        { text: c.label + '  ', options: { fontSize: 6.5, bold: true, color: TR.dark, charSpacing: 2 } },
+        { text: c.val, options: { fontSize: 8, color: GR['900'] } }
+      ], { x: chipX + 0.08, y: metaY, w: w - 0.16, h: 0.4, valign: 'middle' });
+      chipX += w + 0.08;
+    });
+
+    // ================================================================
+    // 3-column main area
+    // ================================================================
+    var mainY = 1.75, mainH = 3.5;
+
+    // ----- COLUNA A: DUPLAS DE AÇÃO (x=0.4, w=4.1) -----
+    var colAx = 0.4, colAw = 4.1;
+    sectionLabel(slide, colAx, mainY, colAw, 'Duplas de Acao');
+    card(slide, colAx, mainY + 0.25, colAw, mainH - 0.25, TR.accent);
+
+    if (duplas.length === 0) {
+      slide.addText('Nenhuma dupla registrada.', {
+        x: colAx + 0.15, y: mainY + 0.45, w: colAw - 0.3, h: 0.3,
+        fontSize: 8.5, italic: true, color: GR['400']
+      });
+    } else {
+      var dY = mainY + 0.4;
+      duplas.slice(0, 4).forEach(function(d, i) {
+        var rowY = dY + i * 0.78;
+        // Número
+        slide.addShape('ellipse', { x: colAx + 0.15, y: rowY, w: 0.32, h: 0.32, fill: { color: TR.dark } });
+        slide.addText((i + 1).toString(), {
+          x: colAx + 0.15, y: rowY, w: 0.32, h: 0.32,
+          align: 'center', valign: 'middle', fontSize: 9, bold: true, color: 'FFFFFF'
+        });
+        // Tipo
+        slide.addText(d.tipo || 'Dupla', {
+          x: colAx + 0.55, y: rowY - 0.04, w: colAw - 0.7, h: 0.22,
+          fontSize: 6.5, bold: true, color: TR.mid, charSpacing: 1
+        });
+        // Dev + QA
+        var devQA = (d.dev || '(Dev)') + '  +  ' + (d.qa || '(QA)');
+        slide.addText(devQA, {
+          x: colAx + 0.55, y: rowY + 0.12, w: colAw - 0.7, h: 0.22,
+          fontSize: 9, bold: true, color: GR['900']
+        });
+        // Demanda + dedicação
+        var line3 = [d.dem, d.ded, d.ass].filter(Boolean).join(' \u00B7 ');
+        if (line3) {
+          slide.addText(line3, {
+            x: colAx + 0.55, y: rowY + 0.36, w: colAw - 0.7, h: 0.3,
+            fontSize: 7.5, color: GR['500']
+          });
+        }
+      });
+      if (duplas.length > 4) {
+        slide.addText('+ ' + (duplas.length - 4) + ' outras duplas', {
+          x: colAx + 0.15, y: mainY + mainH - 0.35, w: colAw - 0.3, h: 0.25,
+          fontSize: 7, italic: true, color: GR['500'], align: 'right'
+        });
+      }
+    }
+
+    // ----- COLUNA B: DIAGNÓSTICO (x=4.65, w=4.1) -----
+    var colBx = 4.65, colBw = 4.1;
+    sectionLabel(slide, colBx, mainY, colBw, 'Diagnostico Jornada FORGE');
+    card(slide, colBx, mainY + 0.25, colBw, mainH - 0.25, TR.mid);
+
+    // Blocos com RAG dot + título
+    var bY = mainY + 0.4;
+    blocos.forEach(function(b, i) {
+      var rowY = bY + i * 0.34;
+      // Dot
+      slide.addShape('ellipse', {
+        x: colBx + 0.15, y: rowY + 0.06, w: 0.18, h: 0.18,
+        fill: { color: ragColor(b.rag) }, line: { color: ragColor(b.rag), pt: 0 }
+      });
+      // Tag
+      slide.addText(b.tag, {
+        x: colBx + 0.4, y: rowY, w: 0.45, h: 0.28,
+        fontSize: 8, bold: true, color: TR.dark, valign: 'middle'
+      });
+      // Title
+      slide.addText(b.title, {
+        x: colBx + 0.85, y: rowY, w: colBw - 0.95, h: 0.28,
+        fontSize: 8, color: GR['700'], valign: 'middle'
+      });
+    });
+
+    // Blockers chip (bottom da col B)
+    if (blockers.length > 0) {
+      var blY = mainY + 0.25 + (mainH - 0.25) - 0.6;
+      slide.addShape('rect', {
+        x: colBx + 0.1, y: blY, w: colBw - 0.2, h: 0.48,
+        fill: { color: 'FEF2F2' }, line: { color: SEM.red, pt: 0.5 }, rectRadius: 0.04
+      });
+      slide.addText([
+        { text: 'BLOCKERS DIA 1 (' + blockers.length + '): ', options: { fontSize: 7, bold: true, color: SEM.red, charSpacing: 1 } },
+        { text: blockers.slice(0, 3).join(' \u00B7 ') + (blockers.length > 3 ? ' \u00B7 +' + (blockers.length - 3) : ''), options: { fontSize: 7.5, color: GR['900'] } }
+      ], { x: colBx + 0.2, y: blY, w: colBw - 0.4, h: 0.48, valign: 'middle' });
+    }
+
+    // ----- COLUNA C: PLANO DE AÇÃO - 3 ONDAS (x=8.9, w=4.05) -----
+    var colCx = 8.9, colCw = 4.05;
+    sectionLabel(slide, colCx, mainY, colCw, 'Plano de Acao \u2014 3 Ondas');
+    var ondaH = (mainH - 0.3) / 3 - 0.08;
+    ondas.forEach(function(o, i) {
+      var oY = mainY + 0.25 + i * (ondaH + 0.08);
+      card(slide, colCx, oY, colCw, ondaH, WAVE_COLORS[i]);
+      slide.addText(o.nome, {
+        x: colCx + 0.15, y: oY + 0.1, w: colCw - 1.1, h: 0.22,
+        fontSize: 9, bold: true, color: WAVE_COLORS[i]
+      });
+      slide.addText(o.periodo, {
+        x: colCx + colCw - 1.1, y: oY + 0.1, w: 1.0, h: 0.22,
+        fontSize: 6.5, color: GR['400'], align: 'right', charSpacing: 1, bold: true
+      });
+      slide.addText(o.texto || '(nao preenchido)', {
+        x: colCx + 0.15, y: oY + 0.35, w: colCw - 0.3, h: ondaH - 0.4,
+        fontSize: 7.5, color: o.texto ? GR['900'] : GR['400'],
+        italic: !o.texto, valign: 'top'
+      });
+    });
+
+    // ================================================================
+    // Indicadores de Sucesso (5 KPIs) — y=5.4, h=1.1
+    // ================================================================
+    var kpiY = 5.4, kpiH = 1.05;
+    sectionLabel(slide, 0.4, kpiY - 0.05, 12.5, 'Indicadores de Sucesso (Baseline \u2192 30d \u2192 60d \u2192 90d)');
+
+    var kpiW = (13.33 - 0.8 - 4 * 0.12) / 5;
+    indicadores.slice(0, 5).forEach(function(k, i) {
+      var kx = 0.4 + i * (kpiW + 0.12);
+      var kyTop = kpiY + 0.22;
+      card(slide, kx, kyTop, kpiW, kpiH - 0.22, TR.dark);
+      slide.addText(k.nome, {
+        x: kx + 0.1, y: kyTop + 0.08, w: kpiW - 0.2, h: 0.25,
+        fontSize: 7.5, bold: true, color: TR.dark
+      });
+      slide.addText(k.alvo, {
+        x: kx + 0.1, y: kyTop + 0.3, w: kpiW - 0.2, h: 0.2,
+        fontSize: 6.5, color: GR['500'], italic: true
+      });
+      // Linha de metas
+      var metas = [
+        { l: 'HOJE', v: k.hoje },
+        { l: '30d',  v: k.m30 },
+        { l: '60d',  v: k.m60 },
+        { l: '90d',  v: k.m90 }
+      ];
+      var mW = (kpiW - 0.2) / 4;
+      metas.forEach(function(m, mi) {
+        var mx = kx + 0.1 + mi * mW;
+        slide.addText(m.l, {
+          x: mx, y: kyTop + 0.55, w: mW, h: 0.15,
+          fontSize: 5.5, bold: true, color: GR['400'], align: 'center', charSpacing: 1
+        });
+        slide.addText(m.v || '\u2014', {
+          x: mx, y: kyTop + 0.68, w: mW, h: 0.2,
+          fontSize: 8, bold: true, color: m.v ? TR.dark : GR['300'], align: 'center'
+        });
+      });
+    });
+
+    // ================================================================
+    // Próximo marco + ritual (y=6.55, h=0.55)
+    // ================================================================
+    var mY = 6.55;
+    slide.addShape('rect', {
+      x: 0.4, y: mY, w: 12.53, h: 0.55,
+      fill: { color: TR.light }, line: { color: TR.mid, pt: 0.75 }, rectRadius: 0.04
+    });
+    slide.addShape('rect', { x: 0.4, y: mY, w: 0.08, h: 0.55, fill: { color: TR.dark } });
+    slide.addText([
+      { text: 'PROXIMO MARCO VISIVEL  ', options: { fontSize: 7.5, bold: true, color: TR.dark, charSpacing: 2 } },
+      { text: proxMarco || '(definir com EM na proxima conversa)', options: { fontSize: 8.5, color: proxMarco ? GR['900'] : GR['400'], italic: !proxMarco } }
+    ], { x: 0.6, y: mY, w: 9.5, h: 0.55, valign: 'middle' });
+
+    // Ritual info (direita)
+    var ritualText = [ritualCad, ritualData ? 'Prox.: ' + fmtDate(ritualData) : ''].filter(Boolean).join(' \u00B7 ');
+    if (ritualText) {
+      slide.addText([
+        { text: 'RITUAL  ', options: { fontSize: 6.5, bold: true, color: GR['500'], charSpacing: 2 } },
+        { text: ritualText, options: { fontSize: 8, color: GR['700'] } }
+      ], { x: 10.2, y: mY, w: 2.7, h: 0.55, valign: 'middle', align: 'right' });
+    }
+
+    addFooter(slide);
+
+    // ---- Download ----
+    var base = em.produto || em.nome || 'mapeamento';
+    var fname = 'mapeamento-forge_' + slugify(base) + '_' + new Date().toISOString().slice(0, 10) + '.pptx';
+    pptx.writeFile({ fileName: fname });
+  };
+
+  // ---- Export JSON (snapshot simplificado) ----
+  function exportJSON() {
+    const data = {
+      em: {
+        nome: document.getElementById('em-nome').value,
+        email: document.getElementById('em-email').value,
+        bu: document.getElementById('em-bu').value,
+        produto: document.getElementById('em-produto').value,
+        squad: document.getElementById('em-squad').value,
+        papel_anterior: document.getElementById('em-papel-anterior').value,
+        tempo_papel: document.getElementById('em-tempo-papel').value,
+        change_agent: document.getElementById('em-change-agent').value,
+        data: document.getElementById('em-data').value,
+        sprint: document.getElementById('em-sprint').value
+      },
+      timestamp: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const nome = (data.em.nome || 'mapeamento').toLowerCase().replace(/\s+/g, '-');
+    a.href = url; a.download = `mapeamento-forge-${nome}-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>

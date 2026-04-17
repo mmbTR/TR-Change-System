@@ -74,6 +74,22 @@ Leia o [Playbook](playbooks/change-agent.html) para entender o papel, os pilares
 
 Ao iniciar atuação em uma nova vertical, o Diagnóstico mapeia o estado atual em 6 dimensões com semáforo de maturidade.
 
+#### 2.1 Diagnóstico Forge
+
+Recorte focado no **Bloco 1 — Jornada FORGE** do diagnóstico, para ativação da Dupla de Ação com o Engineer Manager. Fluxo de 4 passos derivado do Roteiro FORGE:
+
+1. **Seleção do Engineer Manager** — identificação do DM/EM, produto, squad, sprint-alvo e dor a endereçar
+2. **Identificação das Duplas de Ação** — Dev + QA pioneiros, demanda-alvo, dedicação e range de assertividade (50–80% → 80% constante)
+3. **Mapeamento do Contexto Atual** — 8 blocos com semáforo (Fase FORGE, Blockers Dia 1, DoR/DoD, Ciclo de IA, Quality/Release Gates, SRE + 4 Signals, Maturidade dos Papéis Agênticos, Governança)
+4. **Plano de Ação — 3 Ondas** — Estabilização (30d) → Escala (60d) → Consolidação (90d) com indicadores de sucesso e próximo marco visível
+
+**Acesse:** [`templates/diagnostico/mapeamento-forge.html`](templates/diagnostico/mapeamento-forge.html)
+
+**Exportação:**
+- **Imprimir/PDF** — todas as seções expandidas, pronto para anexo
+- **PPTX (1 slide executivo)** — consolidado one-page no padrão TR via PptxGenJS, com chips de contexto, duplas, RAG por bloco, blockers ativos, 3 ondas, 5 KPIs (baseline → 30d → 60d → 90d) e próximo marco
+- **JSON** — snapshot do Engineer Manager para versionamento
+
 ### 3. Delivery Follow-up
 
 A cada cadência quinzenal, use o [Delivery Follow-up](templates/delivery-follow-up/delivery-follow-up.html) para comunicar progresso à liderança. Formatos disponíveis:
@@ -103,7 +119,8 @@ TR-Change-Forge/
 ├── templates/
 │   ├── diagnostico/
 │   │   ├── diagnostico.md          # Template de diagnóstico (Markdown)
-│   │   └── diagnostico.html        # Versão visual interativa
+│   │   ├── diagnostico.html        # Versão visual interativa
+│   │   └── mapeamento-forge.html   # Diagnóstico Forge — ativação da Dupla de Ação (4 passos + PPTX)
 │   ├── delivery-follow-up/
 │   │   ├── delivery-follow-up.md   # Template de follow-up (Markdown)
 │   │   ├── delivery-follow-up.html # Versão visual executiva
